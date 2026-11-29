@@ -1,0 +1,396 @@
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+
+import api from "../services/api";
+import { PortalNavbar, PortalFooter } from "../components/PortalChrome";
+import WorkshopFeedbackSection from "../components/WorkshopFeedbackSection";
+import {
+  formatDate,
+  formatTime,
+  getIstTimestamp,
+  WorkshopCountdown,
+} from "../components/WorkshopCard";
+import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  MapPinIcon,
+  UsersIcon,
+  CheckCircleIcon,
+  AlertCircleIcon,
+  CloseIcon,
+  Spinner,
+  ArrowRightIcon,
+} from "../components/Icons";
+
+function parseDescriptionContent(description) {
+  if (!description) {
+    return {
+      paragraphs: [
+        "Join this hands-on workshop to build practical skills and learn directly from mentors and industry professionals.",
+      ],
+      bullets: [],
+    };
+  }
+
+  const lines = description
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const paragraphs = [];
+  const bullets = [];
+
+  for (const line of lines) {
+    if (/^[-*•]\s+/.test(line)) {
+      bullets.push(line.replace(/^[-*•]\s+/, ""));
+    } else if (!/^what you'?ll explore:?$/i.test(line)) {
+      paragraphs.push(line);
+    }
+  }
+
+  return { paragraphs, bullets };
+}
+
+function WorkshopDetails() {
+  const { workshopId } = useParams();
+  const navigate = useNavigate();
+
+  const [workshop, setWorkshop] = useState(null);
+  const [registration, setRegistration] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [registering, setRegistering] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetchDetails();
+  }, [workshopId]);
+
+  const fetchDetails = async () => {
+    try {
+      setLoading(true);
+      setError("");
+
+      const [workshopRes, registrationsRes] = await Promise.all([
+        api.get(`/workshops/${workshopId}`),
+        api.get("/registrations/my"),
+      ]);
+
+      setWorkshop(workshopRes.data.workshop || null);
+
+      const myReg = (registrationsRes.data.registrations || []).find(
+        (reg) =>
+          Number(reg.workshopId) === Number(workshopId) &&
+          reg.status === "REGISTERED"
+      );
+
+      setRegistration(myReg || null);
+    } catch (err) {
+      console.error("Workshop details error:", err);
+
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        navigate("/");
+        return;
+      }
+
+      setError(
+        err.response?.data?.message ||
+          "Unable to load workshop details. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRegister = async () => {
+    try {
+      setRegistering(true);
+      setError("");
+      setMessage("");
+
+      const response = await api.post(`/workshops/${workshopId}/register`);
+
+      if (response.data?.registration) {
+        setRegistration(response.data.registration);
+      } else {
+        await fetchDetails();
+      }
+
+      setMessage(
+        response.data?.message || "Registration successful! You are enrolled."
+      );
+    } catch (err) {
+      console.error("Registration error:", err);
+
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        navigate("/");
+        return;
+      }
+
+      setError(
+        err.response?.data?.message ||
+          "Workshop registration failed. Please try again."
+      );
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  const handleDownloadCertificate = async (registrationId) => {
+    try {
+      setError("");
+      setMessage("");
+
+      const response = await api.get(
+        `/certificates/download/${registrationId}`,
+        {
+          responseType: "blob",
+        }
+      );
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `certificate_${registrationId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+
+      setMessage("Certificate downloaded successfully!");
+    } catch (err) {
+      console.error("Certificate download error:", err);
+
+      if (err.response?.status === 401) {
+        localStorage.removeItem("token");
+        navigate("/");
+        return;
+      }
+
+      setError("Certificate could not be downloaded. Please try again.");
+    }
+  };
+
+  const isRegistered = Boolean(registration);
+  const workshopEnd = workshop
+    ? getIstTimestamp(workshop.workshopDate, workshop.endTime)
+    : null;
+  const isPast = workshopEnd !== null && Date.now() > workshopEnd;
+
+  const { paragraphs, bullets } = parseDescriptionContent(
+    workshop?.description
+  );
+
+  return (
+    <div className="portal-shell details-page-bg">
+      <PortalNavbar isDashboard />
+
+      <main className="workshop-details-main">
+        <Link to="/workshops" className="back-to-workshops-link">
+          <ArrowLeftIcon size={16} />
+          <span>Back to Workshops</span>
+        </Link>
+
+        {loading ? (
+          <div className="details-skeleton">
+            <div className="skeleton-shimmer skeleton-badge" />
+            <div className="skeleton-shimmer skeleton-title" style={{ height: "38px" }} />
+            <div className="skeleton-shimmer" style={{ height: "240px", borderRadius: "16px" }} />
+            <div className="skeleton-shimmer skeleton-meta" />
+          </div>
+        ) : !workshop ? (
+          <div className="empty-state-box">
+            <h2 className="empty-state-title">Workshop Not Found</h2>
+            <p className="empty-state-desc">
+              {error || "The requested workshop could not be found."}
+            </p>
+          </div>
+        ) : (
+          <div className="workshop-details-container fade-in">
+            {/* Pills */}
+            <div className="workshop-pills-row">
+              <span className="pill pill-yellow">Workshop</span>
+              <span className="pill pill-green">Mode: Offline</span>
+              {isRegistered ? (
+                <span className="pill pill-enrolled">
+                  <CheckCircleIcon size={12} />
+                  Enrolled
+                </span>
+              ) : (
+                <span className={`pill ${isPast ? "pill-neutral" : "pill-navy"}`}>
+                  {isPast ? "Past" : "Upcoming"}
+                </span>
+              )}
+            </div>
+
+            {/* Large Workshop Title */}
+            <h1 className="workshop-details-title">{workshop.workshopName}</h1>
+
+            {/* Workshop Poster Banner */}
+            <div className="workshop-details-poster">
+              <div className="poster-header-row">
+                <span className="poster-tag">
+                  HANDS-ON WORKSHOP &middot; {workshop.organizer || "NAMMAQA"}
+                </span>
+              </div>
+
+              <h2 className="poster-headline">{workshop.workshopName}</h2>
+            </div>
+
+            {/* Warm Beige WHEN / WHERE / ORGANIZER Info Box */}
+            <div className="details-info-box">
+              <div className="details-info-group">
+                <span className="details-info-label">WHEN</span>
+                <div className="details-info-value">
+                  <CalendarIcon size={16} />
+                  <span>
+                    {formatDate(workshop.workshopDate)} &middot;{" "}
+                    {formatTime(workshop.startTime)}
+                    {workshop.endTime && ` – ${formatTime(workshop.endTime)}`}
+                  </span>
+                </div>
+              </div>
+
+              <div className="details-info-group">
+                <span className="details-info-label">WHERE</span>
+                <div className="details-info-value">
+                  <MapPinIcon size={16} />
+                  <span>{workshop.venue || "Venue to be announced"}</span>
+                </div>
+              </div>
+
+              <div className="details-info-row-2col">
+                <div className="details-info-group">
+                  <span className="details-info-label">ORGANIZER</span>
+                  <div className="details-info-value">
+                    <UsersIcon size={16} />
+                    <span>{workshop.organizer || "NammaQA"}</span>
+                  </div>
+                </div>
+
+                <div className="details-info-group">
+                  <span className="details-info-label">MODE</span>
+                  <div className="details-info-value">
+                    <span>Offline</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Description & What you'll explore */}
+            <div className="details-description-section">
+              {paragraphs.map((para, idx) => (
+                <p key={idx} className="details-paragraph">
+                  {para}
+                </p>
+              ))}
+
+              {bullets.length > 0 && (
+                <div className="details-explore-block">
+                  <h3>What you&apos;ll explore:</h3>
+                  <ul className="details-explore-list">
+                    {bullets.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="details-organizer-signoff">
+                Organised by {workshop.organizer || "NammaQA"}
+              </p>
+            </div>
+
+            <hr className="details-divider" />
+
+            {/* Toasts */}
+            {message && (
+              <div className="toast-notification success" role="status">
+                <div className="toast-notification-content">
+                  <CheckCircleIcon size={18} />
+                  <span>{message}</span>
+                </div>
+                <button
+                  type="button"
+                  className="toast-close-btn"
+                  onClick={() => setMessage("")}
+                  aria-label="Dismiss message"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+            )}
+
+            {error && (
+              <div className="toast-notification error" role="alert">
+                <div className="toast-notification-content">
+                  <AlertCircleIcon size={18} />
+                  <span>{error}</span>
+                </div>
+                <button
+                  type="button"
+                  className="toast-close-btn"
+                  onClick={() => setError("")}
+                  aria-label="Dismiss error"
+                >
+                  <CloseIcon size={16} />
+                </button>
+              </div>
+            )}
+
+            {/* Below Details: Register Button, Timer, Certificate Availability */}
+            <section className="details-action-section" aria-label="Workshop Registration and Certificate">
+              {isRegistered ? (
+                <div className="details-registered-panel">
+                  <div className="details-registered-status">
+                    <CheckCircleIcon size={20} />
+                    <span>Already Registered for this Workshop</span>
+                  </div>
+
+                  <WorkshopCountdown
+                    workshop={workshop}
+                    registration={registration}
+                    onDownloadCertificate={handleDownloadCertificate}
+                  />
+                </div>
+              ) : (
+                <div className="details-register-cta-row">
+                  <button
+                    type="button"
+                    className="btn-register-details"
+                    onClick={handleRegister}
+                    disabled={registering}
+                  >
+                    {registering ? (
+                      <>
+                        <Spinner size={18} />
+                        <span>Registering...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Register Now</span>
+                        <ArrowRightIcon size={16} />
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+            </section>
+
+            {/* Student Workshop Feedback Section */}
+            <WorkshopFeedbackSection
+              workshopId={workshop.workshopId}
+              isRegistered={isRegistered}
+            />
+          </div>
+        )}
+      </main>
+
+      <PortalFooter />
+    </div>
+  );
+}
+
+export default WorkshopDetails;

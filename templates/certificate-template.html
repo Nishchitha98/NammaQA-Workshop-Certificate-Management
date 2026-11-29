@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Workshop Completion Certificate</title>
+  <style>
+    @font-face {
+      font-family: "CertScript";
+      src: url("../fonts/Tangerine-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "BeauRivage";
+      src: url("../fonts/BeauRivage-Regular.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "CertSerif";
+      src: url("../fonts/TimesNRMTPro.ttf") format("truetype");
+      font-weight: 400;
+      font-style: normal;
+    }
+
+    @font-face {
+      font-family: "CertSerif";
+      src: url("../fonts/TimesNRMTPro-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 297mm;
+      height: 210mm;
+    }
+
+    .certificate {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      overflow: hidden;
+      background: #fff url("./assets/certificate-background.png") center / 100% 100% no-repeat;
+      color: #222;
+    }
+
+    /* White-out only the sample recipient and sample workshop sentence.
+     The original border, logo, medal, signatures and footer remain untouched. */
+    .name-mask {
+      position: absolute;
+      left: 67mm;
+      top: 100mm;
+      width: 163mm;
+      height: 22mm;
+      background: #fff;
+    }
+
+    .name {
+      position: absolute;
+      left: 55mm;
+      top: 100mm;
+      width: 187mm;
+      height: 22mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "BeauRivage", cursive;
+      font-size: 19mm;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      color: #2b2b2b;
+      white-space: nowrap;
+    }
+
+    .details-mask {
+      position: absolute;
+      left: 45mm;
+      top: 128mm;
+      width: 207mm;
+      height: 19mm;
+      background: #fff;
+    }
+
+    .details {
+      position: absolute;
+      left: 46mm;
+      top: 128.5mm;
+      width: 205mm;
+      height: 18mm;
+      text-align: center;
+      font-family: "CertSerif", Georgia, "Times New Roman", serif;
+      font-size: 4.9mm;
+      line-height: 1.45;
+      color: #2b2b2b;
+    }
+
+    .details strong {
+      font-weight: 700;
+      color: #1a1a1a;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="certificate" aria-label="Workshop completion certificate">
+    <div class="name-mask"></div>
+    <div class="name" id="studentName">{{studentName}}</div>
+    <div class="details-mask"></div>
+    <div class="details" id="completionText">
+      has successfully completed the <strong>{{workshopName}}</strong>
+      conducted on <strong>{{workshopDate}}</strong>.
+      We commend your commitment and hard work.
+    </div>
+  </main>
+</body>
+
+</html>
