@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import {
   UserIcon,
@@ -32,6 +32,10 @@ function RegistrationForm() {
   });
 
   const [showPassword, setShowPassword] = useState(false);
+  const [existingAccount, setExistingAccount] = useState(false);
+  const [loginPassword, setLoginPassword] = useState("");
+  const [loginError, setLoginError] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
 
   // Inline OTP states
   const [otpSent, setOtpSent] = useState(false);
@@ -64,6 +68,9 @@ function RegistrationForm() {
 
     // If user changes email after sending OTP, reset OTP state so they must re-verify the new email
     if (name === "email") {
+      setExistingAccount(false);
+      setLoginPassword("");
+      setLoginError("");
       setOtpSent(false);
       setIsVerified(false);
       setVerifiedToken(null);
@@ -134,10 +141,6 @@ function RegistrationForm() {
   // Handler: Send OTP
   const handleSendOtp = async () => {
     const trimmedEmail = formData.email.trim();
-    if (!formData.fullName.trim()) {
-      setOtpError("Please enter your full name first.");
-      return;
-    }
     if (!trimmedEmail) {
       setOtpError("Please enter your email address first.");
       return;
@@ -181,8 +184,9 @@ function RegistrationForm() {
           regErr.response?.status === 409 &&
           /already exists|ACCOUNT_EXISTS/i.test(message)
         ) {
-          setOtpMessage("");
-          setOtpError("This email is already registered.");
+          setExistingAccount(true);
+          setLoginPassword("");
+          setLoginError("");
           return;
         }
 
@@ -192,6 +196,42 @@ function RegistrationForm() {
       setOtpError(err.response?.data?.message || "Failed to send OTP.");
     } finally {
       setSendingOtp(false);
+    }
+  };
+
+  const handleExistingAccountLogin = async (e) => {
+    e.preventDefault();
+    setLoginError("");
+
+    if (!loginPassword) {
+      setLoginError("Please enter your password.");
+      return;
+    }
+
+    try {
+      setLoggingIn(true);
+      const response = await api.post("/auth/login", {
+        email: formData.email.trim(),
+        password: loginPassword,
+      });
+
+      const token = response.data?.token;
+      if (!token) {
+        setLoginError("Sign in failed because no authentication token was returned.");
+        return;
+      }
+
+      localStorage.setItem("token", token);
+      navigate(
+        response.data?.user?.role === "ADMIN" ? "/admin/dashboard" : "/workshops",
+        { replace: true }
+      );
+    } catch (err) {
+      setLoginError(
+        err.response?.data?.message || "Unable to sign in. Please check your password."
+      );
+    } finally {
+      setLoggingIn(false);
     }
   };
 
@@ -313,6 +353,78 @@ function RegistrationForm() {
   };
 
   const isEmailEntered = formData.email.trim().length > 0;
+
+  if (existingAccount) {
+    return (
+      <form onSubmit={handleExistingAccountLogin} className="fade-in">
+        <div className="auth-header">
+          <h2>Welcome Back</h2>
+          <p>This email is already registered. Sign in to continue.</p>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="existing-account-email" className="form-label">
+            Email Address
+          </label>
+          <div className="input-wrapper">
+            <span className="input-icon-left">
+              <MailIcon size={18} />
+            </span>
+            <input
+              id="existing-account-email"
+              type="email"
+              value={formData.email}
+              className="form-input"
+              readOnly
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="existing-account-password" className="form-label">
+            Password
+          </label>
+          <div className="input-wrapper">
+            <span className="input-icon-left">
+              <LockIcon size={18} />
+            </span>
+            <input
+              id="existing-account-password"
+              type="password"
+              value={loginPassword}
+              onChange={(e) => setLoginPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="form-input"
+              required
+              autoComplete="current-password"
+            />
+          </div>
+        </div>
+
+        {loginError && (
+          <div className="alert-box error" role="alert">
+            <span className="alert-icon">
+              <AlertCircleIcon size={18} />
+            </span>
+            <span>{loginError}</span>
+          </div>
+        )}
+
+        <button type="submit" className="btn-primary" disabled={loggingIn}>
+          <span>{loggingIn ? "Signing in..." : "Sign in"}</span>
+          {!loggingIn && <ArrowRightIcon size={16} />}
+        </button>
+        <button
+          type="button"
+          className="btn-send-otp"
+          onClick={() => setExistingAccount(false)}
+          disabled={loggingIn}
+        >
+          Use a different email
+        </button>
+      </form>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="fade-in">
@@ -674,6 +786,9 @@ function RegistrationForm() {
         <span>Register</span>
         <ArrowRightIcon size={16} />
       </button>
+      <p style={{ marginTop: 16, textAlign: "center", fontSize: 14 }}>
+        Already registered? <Link to="/login">Sign in</Link>
+      </p>
     </form>
   );
 }

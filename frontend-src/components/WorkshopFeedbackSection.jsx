@@ -53,21 +53,6 @@ function StarRatingInput({ questionId, value, onChange, disabled = false }) {
   );
 }
 
-function ReadOnlyStars({ rating }) {
-  const r = Math.max(0, Math.min(5, Number(rating) || 0));
-  return (
-    <div className="star-rating-row">
-      <span className="readonly-stars" aria-label={`${r} out of 5 stars`}>
-        {"★".repeat(r)}
-        {"☆".repeat(5 - r)}
-      </span>
-      <span className="star-rating-caption selected">
-        {r}/5 · {RATING_LABELS[r] || ""}
-      </span>
-    </div>
-  );
-}
-
 export default function WorkshopFeedbackSection({ workshopId, isRegistered }) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -98,6 +83,12 @@ export default function WorkshopFeedbackSection({ workshopId, isRegistered }) {
     const refreshTimer = window.setInterval(fetchFeedbackState, 5000);
     return () => window.clearInterval(refreshTimer);
   }, [workshopId, isRegistered]);
+
+  useEffect(() => {
+    if (!successMsg) return undefined;
+    const successTimer = window.setTimeout(() => setSuccessMsg(""), 3000);
+    return () => window.clearTimeout(successTimer);
+  }, [successMsg]);
 
   const handleRatingChange = (questionId, star) => {
     setRatings((prev) => ({ ...prev, [questionId]: star }));
@@ -157,7 +148,7 @@ export default function WorkshopFeedbackSection({ workshopId, isRegistered }) {
     }
   };
 
-  // Only show feedback section when workshop is completed with active questions (or already submitted)
+  // Show the form only while feedback is eligible; submitted feedback is acknowledged briefly.
   if (loading || !feedbackState) {
     return null;
   }
@@ -167,6 +158,19 @@ export default function WorkshopFeedbackSection({ workshopId, isRegistered }) {
     feedbackState.reason !== "ALREADY_SUBMITTED"
   ) {
     return null;
+  }
+
+  if (feedbackState.reason === "ALREADY_SUBMITTED") {
+    if (!successMsg) return null;
+
+    return (
+      <section className="feedback-section-card" aria-label="Workshop Feedback">
+        <div className="feedback-submitted-banner" role="status">
+          <CheckCircleIcon size={18} />
+          <span>{successMsg}</span>
+        </div>
+      </section>
+    );
   }
 
   return (
@@ -200,96 +204,62 @@ export default function WorkshopFeedbackSection({ workshopId, isRegistered }) {
         </div>
       )}
 
-      {feedbackState.reason === "ALREADY_SUBMITTED" && feedbackState.submission ? (
-        <div className="feedback-submitted-view">
-          <div className="feedback-submitted-banner">
-            <CheckCircleIcon size={18} />
-            <span>Thank you! Your feedback has been submitted successfully.</span>
-          </div>
-
-          <div className="feedback-questions-list">
-            {(feedbackState.submission.responses || []).map((resp, idx) => (
-              <div key={resp.feedbackId || idx} className="feedback-question-item">
-                {resp.categorySnapshot && (
-                  <span className="feedback-category-tag">
-                    {resp.categorySnapshot}
-                  </span>
-                )}
-                <p className="feedback-question-text">
-                  {idx + 1}. {resp.questionTextSnapshot}
-                </p>
-                <ReadOnlyStars rating={resp.rating} />
-              </div>
-            ))}
-          </div>
-
-          {feedbackState.submission.remarks && (
-            <div className="feedback-readonly-remarks">
-              <span className="feedback-remarks-label">
-                Additional Comments &amp; Suggestions
-              </span>
-              <p>{feedbackState.submission.remarks}</p>
-            </div>
-          )}
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="feedback-form">
-          <div className="feedback-questions-list">
-            {(feedbackState.questions || []).map((q, idx) => (
-              <div key={q.questionId} className="feedback-question-item">
-                {q.category && (
-                  <span className="feedback-category-tag">{q.category}</span>
-                )}
-                <p className="feedback-question-text">
-                  {idx + 1}. {q.questionText}
-                </p>
-                <StarRatingInput
-                  questionId={q.questionId}
-                  value={ratings[q.questionId] || 0}
-                  onChange={handleRatingChange}
-                  disabled={submitting}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="feedback-remarks-group">
-            <label htmlFor="feedback-remarks" className="feedback-remarks-label">
-              Additional Comments &amp; Suggestions (Optional)
-            </label>
-            <textarea
-              id="feedback-remarks"
-              className="feedback-remarks-textarea"
-              rows={4}
-              maxLength={1000}
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              disabled={submitting}
-              placeholder="Share your experience, suggestions for improvement, or anything else you'd like us to know..."
-            />
-            <div className="feedback-char-counter">
-              {remarks.length} / 1000 characters
-            </div>
-          </div>
-
-          <div className="feedback-submit-row">
-            <button
-              type="submit"
-              className="btn-submit-feedback"
-              disabled={submitting}
-            >
-              {submitting ? (
-                <>
-                  <Spinner size={18} />
-                  <span>Submitting Feedback...</span>
-                </>
-              ) : (
-                <span>Submit Feedback</span>
+      <form onSubmit={handleSubmit} className="feedback-form">
+        <div className="feedback-questions-list">
+          {(feedbackState.questions || []).map((q, idx) => (
+            <div key={q.questionId} className="feedback-question-item">
+              {q.category && (
+                <span className="feedback-category-tag">{q.category}</span>
               )}
-            </button>
+              <p className="feedback-question-text">
+                {idx + 1}. {q.questionText}
+              </p>
+              <StarRatingInput
+                questionId={q.questionId}
+                value={ratings[q.questionId] || 0}
+                onChange={handleRatingChange}
+                disabled={submitting}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="feedback-remarks-group">
+          <label htmlFor="feedback-remarks" className="feedback-remarks-label">
+            Additional Comments &amp; Suggestions (Optional)
+          </label>
+          <textarea
+            id="feedback-remarks"
+            className="feedback-remarks-textarea"
+            rows={4}
+            maxLength={1000}
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+            disabled={submitting}
+            placeholder="Share your experience, suggestions for improvement, or anything else you'd like us to know..."
+          />
+          <div className="feedback-char-counter">
+            {remarks.length} / 1000 characters
           </div>
-        </form>
-      )}
+        </div>
+
+        <div className="feedback-submit-row">
+          <button
+            type="submit"
+            className="btn-submit-feedback"
+            disabled={submitting}
+          >
+            {submitting ? (
+              <>
+                <Spinner size={18} />
+                <span>Submitting Feedback...</span>
+              </>
+            ) : (
+              <span>Submit Feedback</span>
+            )}
+          </button>
+        </div>
+      </form>
     </section>
   );
 }

@@ -1,17 +1,6 @@
 
-import fs from "fs/promises";
-import path from "path";
-import { fileURLToPath } from "url";
-
 import { prisma } from "../config/prisma.js";
-import { getCertificatePdfBuffer } from "./googleDriveStorageService.js";
-
-const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-
-const certificateDirectory = path.resolve(
-    currentDirectory,
-    "../../uploads/certificates"
-);
+import { generateCertificatePdf } from "./certificatePdfService.js";
 
 const IST_OFFSET_MINUTES = 330;
 
@@ -70,6 +59,7 @@ export const getStudentCertificate = async (userId, registrationId) => {
             status: "REGISTERED",
         },
         include: {
+            user: { select: { fullName: true } },
             workshop: true,
             certificate: true,
         },
@@ -120,47 +110,16 @@ export const getStudentCertificate = async (userId, registrationId) => {
         throw new Error("CERTIFICATE_NOT_APPROVED");
     }
 
-    // Preferred: download the private PDF from Google Drive.
-    if (certificate.driveFileId) {
-        try {
-            const fileBuffer = await getCertificatePdfBuffer(certificate.driveFileId);
-
-            if (!fileBuffer || fileBuffer.length === 0) {
-                throw new Error("EMPTY_CERTIFICATE_FILE");
-            }
-
-            return {
-                certificate,
-                fileBuffer,
-            };
-        } catch (error) {
-            console.error("Google Drive download failed:", error);
-            throw new Error("CERTIFICATE_FILE_NOT_FOUND");
-        }
-    }
-
-    // Backward compatibility for certificates stored locally.
-    const filename = path.basename(certificate.certificateFile);
-
-    if (
-        !filename ||
-        filename !== certificate.certificateFile ||
-        path.extname(filename).toLowerCase() !== ".pdf"
-    ) {
-        throw new Error("INVALID_CERTIFICATE_FILE");
-    }
-
-    const filePath = path.join(certificateDirectory, filename);
-
-    try {
-        await fs.access(filePath);
-    } catch {
-        throw new Error("CERTIFICATE_FILE_NOT_FOUND");
-    }
-
     return {
         certificate,
-        filePath,
+        studentName: registration.user.fullName,
+        workshopName: workshop.workshopName,
+        pdfBuffer: await generateCertificatePdf({
+            studentName: registration.user.fullName,
+            workshopName: workshop.workshopName,
+            workshopDate: workshop.workshopDate,
+            certificateNumber: certificate.certificateNumber,
+        }),
     };
 };
 
@@ -194,6 +153,11 @@ export const getMyCertificates = async (userId) => {
                         generatedAt: true,
                         registration: {
                             select: {
+                                user: {
+                                    select: {
+                                        fullName: true,
+                                    },
+                                },
                                 workshop: {
                                     select: {
                                         workshopName: true,
@@ -223,6 +187,7 @@ export const getMyCertificates = async (userId) => {
             return {
                 certificateId: certificate.certificateId,
                 certificateNumber: certificate.certificateNumber,
+                studentName: certificate.registration.user.fullName,
                 generationStatus: certificate.generationStatus,
                 approvalStatus: certificate.approvalStatus,
                 emailStatus: certificate.emailStatus,
@@ -254,11 +219,20 @@ export const getStudentCertificateById = async (userId, certificateId) => {
             certificateId: true,
             registrationId: true,
             certificateNumber: true,
-            certificateFile: true,
-            driveFileId: true,
             generationStatus: true,
             approvalStatus: true,
             emailStatus: true,
+            registration: {
+                select: {
+                    user: { select: { fullName: true } },
+                    workshop: {
+                        select: {
+                            workshopName: true,
+                            workshopDate: true,
+                        },
+                    },
+                },
+            },
         },
     });
 
@@ -274,36 +248,16 @@ export const getStudentCertificateById = async (userId, certificateId) => {
         throw new Error("CERTIFICATE_NOT_APPROVED");
     }
 
-    if (certificate.emailStatus !== "SENT") {
-        throw new Error("CERTIFICATE_EMAIL_NOT_SENT");
-    }
-
-    if (certificate.driveFileId) {
-        try {
-            const fileBuffer = await getCertificatePdfBuffer(certificate.driveFileId);
-            if (!fileBuffer?.length) throw new Error("EMPTY_CERTIFICATE_FILE");
-            return { certificate, fileBuffer };
-        } catch (error) {
-            console.error("Google Drive download failed:", error);
-            throw new Error("CERTIFICATE_FILE_NOT_FOUND");
-        }
-    }
-
-    const filename = path.basename(certificate.certificateFile);
-    if (
-        !filename ||
-        filename !== certificate.certificateFile ||
-        path.extname(filename).toLowerCase() !== ".pdf"
-    ) {
-        throw new Error("INVALID_CERTIFICATE_FILE");
-    }
-
-    const filePath = path.join(certificateDirectory, filename);
-    try {
-        await fs.access(filePath);
-    } catch {
-        throw new Error("CERTIFICATE_FILE_NOT_FOUND");
-    }
-
-    return { certificate, filePath };
+    const registration = certificate.registration;
+    return {
+        certificate,
+        studentName: registration.user.fullName,
+        workshopName: registration.workshop.workshopName,
+        pdfBuffer: await generateCertificatePdf({
+            studentName: registration.user.fullName,
+            workshopName: registration.workshop.workshopName,
+            workshopDate: registration.workshop.workshopDate,
+            certificateNumber: certificate.certificateNumber,
+        }),
+    };
 };

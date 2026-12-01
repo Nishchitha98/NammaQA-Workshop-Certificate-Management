@@ -1,28 +1,9 @@
 
-import fs from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { fileURLToPath } from "node:url";
 
 import { prisma } from "../config/prisma.js";
-import { generateCertificatePdf } from "./certificatePdfService.js";
-import { uploadCertificatePdf } from "./googleDriveStorageService.js";
 
-const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
-
-const certificateDirectory = path.resolve(
-    currentDirectory,
-    "../../uploads/certificates"
-);
-
-const formatWorkshopDate = (date) => {
-    return new Intl.DateTimeFormat("en-IN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-    }).format(date);
-};
+const STALE_GENERATION_WINDOW_MS = 15 * 60 * 1000;
 
 const createCertificateNumber = (workshopId, registrationId) => {
     const uniquePart = randomUUID()
@@ -45,8 +26,6 @@ const claimCertificate = async (registration) => {
                         registration.workshopId,
                         registration.registrationId
                     ),
-                    certificateFile: "PENDING_GENERATION",
-                    certificateLink: "PENDING_UPLOAD",
                     generationStatus: "PROCESSING",
                     approvalStatus: "PENDING",
                     emailStatus: "PENDING",
@@ -71,22 +50,33 @@ const claimCertificate = async (registration) => {
         return null;
     }
 
-    if (
-        certificate.generationStatus === "GENERATED" ||
-        certificate.generationStatus === "PROCESSING"
-    ) {
+    if (certificate.generationStatus === "GENERATED") {
         return null;
     }
+
+    const staleCutoff = new Date(Date.now() - STALE_GENERATION_WINDOW_MS);
+    const isStaleProcessing =
+        certificate.generationStatus === "PROCESSING" &&
+        certificate.generatedAt < staleCutoff;
+    const claimableStatuses = isStaleProcessing
+        ? ["PROCESSING"]
+        : ["PENDING", "FAILED"];
 
     const claim = await prisma.certificate.updateMany({
         where: {
             certificateId: certificate.certificateId,
             generationStatus: {
-                in: ["PENDING", "FAILED"],
+                in: claimableStatuses,
             },
+            ...(isStaleProcessing && {
+                generatedAt: {
+                    lt: staleCutoff,
+                },
+            }),
         },
         data: {
             generationStatus: "PROCESSING",
+            ...(isStaleProcessing && { generatedAt: new Date() }),
         },
     });
 
@@ -97,13 +87,59 @@ const claimCertificate = async (registration) => {
     return certificate;
 };
 
-const generateForRegistration = async (registration) => {
+const approveGeneratedCertificate = async (certificate, adminUserId) => {
+    if (!adminUserId || certificate.approvalStatus === "APPROVED") {
+        return certificate;
+    }
+
+    const approvedAt = new Date();
+    const update = await prisma.certificate.updateMany({
+        where: {
+            certificateId: certificate.certificateId,
+            generationStatus: "GENERATED",
+            approvalStatus: "PENDING",
+        },
+        data: {
+            approvalStatus: "APPROVED",
+            approvedAt,
+            approvedBy: Number(adminUserId),
+        },
+    });
+
+    if (update.count === 0) {
+        return prisma.certificate.findUnique({
+            where: { certificateId: certificate.certificateId },
+        });
+    }
+
+    return prisma.certificate.findUnique({
+        where: { certificateId: certificate.certificateId },
+    });
+};
+
+const generateForRegistration = async (registration, adminUserId) => {
     let certificate = null;
 
     try {
         certificate = await claimCertificate(registration);
 
         if (!certificate) {
+            const existingCertificate =
+                registration.certificate ||
+                await prisma.certificate.findUnique({
+                    where: { registrationId: registration.registrationId },
+                });
+            if (existingCertificate?.generationStatus === "GENERATED") {
+                return {
+                    alreadyGenerated: true,
+                    registrationId: registration.registrationId,
+                    certificate: await approveGeneratedCertificate(
+                        existingCertificate,
+                        adminUserId
+                    ),
+                };
+            }
+
             return {
                 alreadyGenerated: true,
                 registrationId: registration.registrationId,
@@ -111,43 +147,15 @@ const generateForRegistration = async (registration) => {
             };
         }
 
-        const fileName = `${certificate.certificateNumber}.pdf`;
-
-        const outputPath = path.join(
-            certificateDirectory,
-            fileName
-        );
-
-        await fs.mkdir(certificateDirectory, {
-            recursive: true,
-        });
-
-        await generateCertificatePdf({
-            studentName: registration.user.fullName,
-            workshopName: registration.workshop.workshopName,
-            workshopDate: formatWorkshopDate(
-                registration.workshop.workshopDate
-            ),
-            outputPath,
-        });
-
-        const driveResult = await uploadCertificatePdf({
-            filePath: outputPath,
-            fileName,
-        });
-
         const updatedCertificate = await prisma.certificate.update({
             where: {
                 certificateId: certificate.certificateId,
             },
             data: {
-                certificateFile: fileName,
-                certificateLink:
-                    driveResult.webViewLink ||
-                    `https://drive.google.com/file/d/${driveResult.driveFileId}/view`,
-                driveFileId: driveResult.driveFileId,
                 generationStatus: "GENERATED",
-                approvalStatus: "PENDING",
+                approvalStatus: adminUserId ? "APPROVED" : "PENDING",
+                approvedAt: adminUserId ? new Date() : null,
+                approvedBy: adminUserId ? Number(adminUserId) : null,
                 generatedAt: new Date(),
             },
         });
@@ -182,7 +190,8 @@ const generateForRegistration = async (registration) => {
 
 // Existing admin functionality: generate one registration's certificate.
 export const generateCertificateForRegistration = async (
-    registrationId
+    registrationId,
+    adminUserId
 ) => {
     const id = Number(registrationId);
 
@@ -212,11 +221,14 @@ export const generateCertificateForRegistration = async (
         throw new Error("REGISTRATION_NOT_ELIGIBLE");
     }
 
-    return await generateForRegistration(registration);
+    return await generateForRegistration(registration, adminUserId);
 };
 
 // New functionality: generate certificates for every eligible registration.
-export const generateCertificatesForWorkshop = async (workshopId) => {
+export const generateCertificatesForWorkshop = async (
+    workshopId,
+    adminUserId
+) => {
     const id = Number(workshopId);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -258,29 +270,38 @@ export const generateCertificatesForWorkshop = async (workshopId) => {
         generated: 0,
         skipped: 0,
         failed: 0,
+        certificateIds: [],
         failures: [],
     };
 
     for (const registration of registrations) {
         try {
-            const result = await generateForRegistration(registration);
+            const result = await generateForRegistration(
+                registration,
+                adminUserId
+            );
 
             if (result.alreadyGenerated) {
                 summary.skipped++;
             } else {
                 summary.generated++;
             }
+            if (result.certificate?.certificateId) {
+                summary.certificateIds.push(result.certificate.certificateId);
+            }
         } catch (error) {
+            const message =
+                error instanceof Error ? error.message : String(error);
             console.error(
                 `Certificate generation failed for registration ${registration.registrationId}:`,
-                error.message
+                message
             );
 
             summary.failed++;
 
             summary.failures.push({
                 registrationId: registration.registrationId,
-                message: error.message,
+                message,
             });
         }
     }

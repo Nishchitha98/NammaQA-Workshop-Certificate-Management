@@ -96,10 +96,6 @@ model Certificate {
   registrationId     Int          @unique @map("registration_id")
   certificateNumber  String       @unique @map("certificate_number") @db.VarChar(100)
 
-  certificateFile    String       @map("certificate_file") @db.VarChar(255)
-  certificateLink    String       @map("certificate_link") @db.VarChar(255)
-  driveFileId        String?      @map("drive_file_id") @db.VarChar(255)
-
   generationStatus   String       @default("PENDING") @map("generation_status") @db.VarChar(30)
   approvalStatus     String       @default("PENDING") @map("approval_status") @db.VarChar(30)
   approvedAt         DateTime?    @map("approved_at") @db.DateTime(0)

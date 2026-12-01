@@ -3,9 +3,11 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Register from "./pages/Register";
+import StudentLogin from "./pages/StudentLogin";
 import Workshops from "./pages/Workshops";
 import WorkshopDetails from "./pages/WorkshopDetails";
 
@@ -23,8 +25,12 @@ import AdminLayout from "./components/AdminLayout";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
+  const location = useLocation();
+  const returnTo = `${location.pathname}${location.search}`;
 
-  return token ? children : <Navigate to="/" replace />;
+  return token
+    ? children
+    : <Navigate to={`/login?returnTo=${encodeURIComponent(returnTo)}`} replace />;
 }
 
 function App() {
@@ -33,6 +39,7 @@ function App() {
       <Routes>
         {/* Existing student routes */}
         <Route path="/" element={<Register />} />
+        <Route path="/login" element={<StudentLogin />} />
 
         <Route
           path="/workshops"

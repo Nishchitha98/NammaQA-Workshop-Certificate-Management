@@ -44,6 +44,13 @@ function getTimeInput(value) {
     return new Date(value).toISOString().slice(11, 16);
 }
 
+function getGenerationFailureDetails(generation) {
+    return (generation?.failures || [])
+        .map(({ registrationId, message }) => `Registration ${registrationId}: ${message}`)
+        .join("; ")
+        .slice(0, 1000);
+}
+
 function AdminWorkshops() {
     const [workshops, setWorkshops] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -135,6 +142,7 @@ function AdminWorkshops() {
             return;
         }
 
+        let generationFailureMessage = "";
         try {
             setSaving(true);
 
@@ -147,8 +155,17 @@ function AdminWorkshops() {
             };
 
             if (editingId) {
-                await api.put(`/workshops/${editingId}`, payload);
-                setMessage("Workshop updated successfully.");
+                const response = await api.put(`/workshops/${editingId}`, payload);
+                setMessage(response.data?.message || "Workshop updated successfully.");
+                const generation = response.data?.certificateGeneration;
+                if (generation?.failed > 0) {
+                    const details = getGenerationFailureDetails(generation);
+                    generationFailureMessage =
+                        `Certificate generation failed for ${generation.failed} registration(s). Save the completed workshop again to retry.` +
+                        (details ? ` Details: ${details}` : "");
+                } else if (generation?.emailDelivery?.failed > 0) {
+                    generationFailureMessage = `${generation.emailDelivery.failed} certificate email(s) failed. Retry them from the Certificates dashboard.`;
+                }
             } else {
                 await api.post("/workshops", payload);
                 setMessage("Workshop created successfully.");
@@ -158,6 +175,7 @@ function AdminWorkshops() {
             setEditingId(null);
             setForm(emptyForm);
             await fetchWorkshops();
+            if (generationFailureMessage) setError(generationFailureMessage);
         } catch (err) {
             console.error("Workshop save error:", err);
             setFormError(
@@ -184,8 +202,9 @@ function AdminWorkshops() {
         setError("");
         setMessage("");
 
+        let generationFailureMessage = "";
         try {
-            await api.put(`/workshops/${workshop.workshopId}`, {
+            const response = await api.put(`/workshops/${workshop.workshopId}`, {
                 workshopName: workshop.workshopName,
                 description: workshop.description || "",
                 workshopDate: getDateInput(workshop.workshopDate),
@@ -195,8 +214,20 @@ function AdminWorkshops() {
                 organizer: workshop.organizer || "",
                 status: newStatus,
             });
-            setMessage(`Workshop status updated to ${newStatus}.`);
+            setMessage(
+                response.data?.message || `Workshop status updated to ${newStatus}.`
+            );
+            const generation = response.data?.certificateGeneration;
+            if (generation?.failed > 0) {
+                const details = getGenerationFailureDetails(generation);
+                generationFailureMessage =
+                    `Certificate generation failed for ${generation.failed} registration(s). Edit and save the completed workshop to retry.` +
+                    (details ? ` Details: ${details}` : "");
+            } else if (generation?.emailDelivery?.failed > 0) {
+                generationFailureMessage = `${generation.emailDelivery.failed} certificate email(s) failed. Retry them from the Certificates dashboard.`;
+            }
             await fetchWorkshops();
+            if (generationFailureMessage) setError(generationFailureMessage);
         } catch (err) {
             console.error("Status update error:", err);
             setError(
