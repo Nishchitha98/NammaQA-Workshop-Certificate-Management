@@ -1,21 +1,13 @@
-import dotenv from "dotenv";
+import {
+    BOWIZZY_MAIL_API_URL,
+    getEmailSender,
+} from "../config/application.js";
 
-dotenv.config();
-
-const DEFAULT_MAIL_API_URL = "https://bowizzy-mail.vercel.app/api/sendMail";
 const MAIL_REQUEST_TIMEOUT_MS = 15000;
 
 export const sendEmail = async (to, subject, html) => {
     try {
-        const from = process.env.EMAIL_FROM?.trim();
-        if (!from) {
-            throw new Error(
-                "EMAIL_FROM is not configured. Set it to the address authenticated by the mail service."
-            );
-        }
-
-        const mailApiUrl =
-            process.env.MAIL_API_URL?.trim() || DEFAULT_MAIL_API_URL;
+        const from = getEmailSender();
         const controller = new AbortController();
         const timeout = setTimeout(
             () => controller.abort(),
@@ -23,7 +15,7 @@ export const sendEmail = async (to, subject, html) => {
         );
 
         try {
-            const response = await fetch(mailApiUrl, {
+            const response = await fetch(BOWIZZY_MAIL_API_URL, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

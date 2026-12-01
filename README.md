@@ -29,18 +29,28 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Email configuration
+## Email and environment configuration
 
-OTP and certificate emails are sent through the shared Bowizzy mail API. Set
-`EMAIL_FROM` to the sender address configured by that service and set
-`APP_BASE_URL` to the application URL. Locally, use
-`EMAIL_FROM=hello@nammaqa.com` and `APP_BASE_URL=http://localhost:3000`.
-`MAIL_API_URL` defaults to `https://bowizzy-mail.vercel.app/api/sendMail`.
+Registration OTPs and certificate emails use the shared `sendEmail` service and
+Bowizzy Mail's verified `POST /api/sendmail` API. Its request fields are `from`,
+`to`, `subject`, and `html`; successful responses include `success: true` and a
+`messageId`. SMTP credentials remain configured only in the Bowizzy Mail
+deployment. The application does not need SMTP variables or an API-key header.
 
-For Vercel, add `EMAIL_FROM=hello@nammaqa.com` and
-`APP_BASE_URL=https://<your-production-domain>` in Project Settings >
-Environment Variables. The deployment URL is used as a fallback for
-`APP_BASE_URL` when Vercel provides it.
+Set `EMAIL_FROM` to a sender address accepted by Bowizzy Mail. Its API forwards
+the supplied `from` value to the SMTP provider, so this application variable is
+still required. The API endpoint is centrally configured in
+`server/config/application.js`; `MAIL_API_URL` is not required.
+
+For Vercel, configure the application's existing `DATABASE_URL`, `JWT_SECRET`,
+and `EMAIL_FROM` variables. Vercel supplies `VERCEL_ENV`, `VERCEL_URL`, and
+`VERCEL_PROJECT_PRODUCTION_URL` automatically. Email links use the production
+domain for production deployments, the deployment URL for previews, and
+`http://localhost:${PORT || 3000}` during local development. No `APP_BASE_URL`
+setting is required. `PORT` is optional and defaults to `3000`.
+
+The `.env.local` file is ignored by Git. Do not commit credentials or add SMTP
+settings to application environment files.
 
 ## Deploy on Vercel
 

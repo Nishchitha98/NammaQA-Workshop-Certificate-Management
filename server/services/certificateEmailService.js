@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma.js";
+import { getApplicationUrl } from "../config/application.js";
 import { sendEmail } from "../utils/email.js";
 import { getAdminRegistrations } from "./adminService.js";
 
@@ -68,48 +69,6 @@ const createEmailHtml = ({
   <p style="max-width:620px;margin:16px auto 0;color:#7b8798;text-align:center;font-size:11px;line-height:1.5;">This is an automated workshop feedback and certificate message.</p>
 </body>
 </html>`;
-};
-
-const createWorkshopFeedbackUrl = (workshopId) => {
-    const configuredBaseUrl = process.env.APP_BASE_URL?.trim();
-    const vercelHost =
-        process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
-        process.env.VERCEL_URL?.trim();
-    const vercelBaseUrl = vercelHost
-        ? /^https?:\/\//i.test(vercelHost)
-            ? vercelHost
-            : `https://${vercelHost}`
-        : "";
-    const localBaseUrl =
-        process.env.NODE_ENV === "production"
-            ? ""
-            : `http://localhost:${process.env.PORT?.trim() || "3000"}`;
-    const baseUrlValue =
-        configuredBaseUrl || vercelBaseUrl || localBaseUrl;
-
-    if (!baseUrlValue) {
-        throw new Error(
-            "APP_BASE_URL or a Vercel deployment URL is not configured"
-        );
-    }
-
-    let baseUrl;
-    try {
-        baseUrl = new URL(baseUrlValue);
-    } catch {
-        throw new Error(
-            "APP_BASE_URL or the Vercel deployment URL must be a valid absolute URL"
-        );
-    }
-
-    if (!["http:", "https:"].includes(baseUrl.protocol)) {
-        throw new Error("APP_BASE_URL must use HTTP or HTTPS");
-    }
-
-    return new URL(
-        `/workshops/${encodeURIComponent(String(workshopId))}#feedback`,
-        baseUrl.origin
-    ).toString();
 };
 
 const toCertificateWithRegistration = (registration) => {
@@ -261,8 +220,8 @@ const deliverCertificateEmail = async (certificateId, allowedStatuses) => {
                 studentName: user.fullName,
                 workshopName: workshop.workshopName,
                 workshopDate: workshop.workshopDate,
-                feedbackUrl: createWorkshopFeedbackUrl(
-                    workshop.workshopId
+                feedbackUrl: getApplicationUrl(
+                    `/workshops/${encodeURIComponent(String(workshop.workshopId))}#feedback`
                 ),
             }),
         );
