@@ -49,6 +49,14 @@ domain for production deployments, the deployment URL for previews, and
 `http://localhost:${PORT || 3000}` during local development. No `APP_BASE_URL`
 setting is required. `PORT` is optional and defaults to `3000`.
 
+To use environment-managed administrator credentials, configure
+`ADMIN_FULL_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env.local` or Vercel.
+On successful login with those credentials, the application creates the
+matching admin account or synchronizes that existing admin account's name and
+password. An email already assigned to a non-admin account is not promoted.
+Changing the configured email creates a new admin account; existing admin
+accounts are left unchanged.
+
 The `.env.local` file is ignored by Git. Do not commit credentials or add SMTP
 settings to application environment files.
 

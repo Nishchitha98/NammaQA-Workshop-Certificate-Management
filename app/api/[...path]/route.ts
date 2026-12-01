@@ -118,6 +118,7 @@ function errorResponse(error: unknown) {
         CERTIFICATE_NOT_FOUND: 404,
         INVALID_CERTIFICATE_ID: 400,
         "This phone number is already registered. Please use another phone number.": 409,
+        "Configured administrator email is assigned to a non-admin account": 409,
         ACCOUNT_EXISTS: 409,
         EMAIL_NOT_VERIFIED: 409,
     };

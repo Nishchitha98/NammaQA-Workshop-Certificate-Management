@@ -670,7 +670,7 @@ function AdminCertificates() {
                                                                     ? "Sending..."
                                                                     : certificate.emailStatus === "FAILED"
                                                                         ? "Retry Email"
-                                                                        : "Send Certificate"}
+                                                                        : "Send Email"}
                                                             </button>
                                                         )}
                                                         {certificate.emailStatus === "SENDING" && (
@@ -718,7 +718,7 @@ function AdminCertificates() {
                         onClick={handleSendAllCertificates}
                         disabled={!approvedForSending || bulkEmailBusy || emailBusyId !== null}
                     >
-                        {bulkEmailBusy ? "Sending..." : `Send All Eligible Certificates (${approvedForSending})`}
+                        {bulkEmailBusy ? "Sending..." : `Send All Emails (${approvedForSending})`}
                     </button>
                 </div>
             </section>

@@ -19,6 +19,8 @@ import {
   ArrowRightIcon,
 } from "./Icons";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 function RegistrationForm({ redirectTo = "/workshops" }) {
   const [formData, setFormData] = useState(() => ({
     fullName: "",
@@ -143,8 +145,7 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
       return;
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
       setOtpError("Please enter a valid email address.");
       return;
     }
@@ -261,6 +262,12 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
     e.preventDefault();
     setFormError("");
 
+    const trimmedEmail = formData.email.trim();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setFormError("Please enter a valid email address.");
+      return;
+    }
+
     if (!isVerified) {
       setFormError("Please verify your email with OTP before registering.");
       return;
@@ -274,6 +281,12 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
       !formData.password
     ) {
       setFormError("Please fill in all required details.");
+      return;
+    }
+
+    const phoneDigits = formData.phone.replace(/\D/g, "");
+    if (formData.phone.trim() && phoneDigits.length !== 10) {
+      setFormError("Phone number must contain exactly 10 digits.");
       return;
     }
 
@@ -291,8 +304,8 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
       const response = await api.post("/auth/complete-registration", {
         token: verifiedToken,
         fullName: formData.fullName.trim(),
-        email: formData.email.trim(),
-        phone: formData.phone.trim() || null,
+        email: trimmedEmail,
+        phone: phoneDigits || null,
         collegeName: formData.collegeName.trim(),
         department: formData.department.trim(),
         currentSemester: Number(formData.currentSemester),
@@ -522,7 +535,10 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
             name="phone"
             value={formData.phone}
             onChange={handleChange}
-            placeholder="e.g. +91 98765 43210"
+            placeholder="e.g. 9876543210"
+            inputMode="numeric"
+            pattern="[0-9]{10}"
+            maxLength="10"
             className="form-input"
             autoComplete="tel"
           />

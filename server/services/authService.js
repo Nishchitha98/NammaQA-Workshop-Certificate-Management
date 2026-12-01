@@ -1,10 +1,105 @@
 
 import bcrypt from "bcryptjs";
+import { timingSafeEqual } from "node:crypto";
 import { prisma } from "../config/prisma.js";
 import { generateOTP, hashOTP, verifyOTP } from "../utils/otp.js";
 import { sendEmail } from "../utils/email.js";
 import jwt from "jsonwebtoken";
 
+const timingSafeStringEquals = (value, expected) => {
+    if (typeof value !== "string" || typeof expected !== "string") {
+        return false;
+    }
+
+    const valueBuffer = Buffer.from(value);
+    const expectedBuffer = Buffer.from(expected);
+    return (
+        valueBuffer.length === expectedBuffer.length &&
+        timingSafeEqual(valueBuffer, expectedBuffer)
+    );
+};
+
+const syncConfiguredAdmin = async (email, password) => {
+    const existingUser = await prisma.user.findUnique({
+        where: { email },
+    });
+
+    if (existingUser && existingUser.role !== "ADMIN") {
+        throw new Error(
+            "Configured administrator email is assigned to a non-admin account"
+        );
+    }
+
+    const fullName =
+        process.env.ADMIN_FULL_NAME?.trim() ||
+        existingUser?.fullName ||
+        "Administrator";
+
+    if (!existingUser) {
+        return prisma.user.create({
+            data: {
+                fullName,
+                email,
+                password: await bcrypt.hash(password, 10),
+                role: "ADMIN",
+                isEmailVerified: true,
+                emailVerifiedAt: new Date(),
+            },
+        });
+    }
+
+    const passwordMatches = await bcrypt.compare(password, existingUser.password);
+    if (
+        existingUser.fullName === fullName &&
+        passwordMatches &&
+        existingUser.isEmailVerified &&
+        existingUser.emailVerifiedAt
+    ) {
+        return existingUser;
+    }
+
+    const data = {
+        fullName,
+        isEmailVerified: true,
+        emailVerifiedAt: existingUser.emailVerifiedAt || new Date(),
+    };
+    if (!passwordMatches) {
+        data.password = await bcrypt.hash(password, 10);
+    }
+
+    return prisma.user.update({
+        where: { userId: existingUser.userId },
+        data,
+    });
+};
+
+const createLoginResponse = (user) => {
+    const jwtSecret = process.env.JWT_SECRET;
+    if (!jwtSecret) {
+        throw new Error("JWT_SECRET is not configured");
+    }
+
+    const token = jwt.sign(
+        {
+            userId: user.userId,
+            email: user.email,
+        },
+        jwtSecret,
+        { expiresIn: "1d" }
+    );
+
+    return {
+        message: "Login successful",
+        token,
+        user: {
+            userId: user.userId,
+            fullName: user.fullName,
+            email: user.email,
+            phone: user.phone,
+            role: user.role,
+        },
+    };
+};
 
 export const registerUser = async ({
     fullName,
@@ -346,6 +441,27 @@ export const loginUser = async ({ email, password }) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
+    const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+    if (configuredAdminEmail && normalizedEmail === configuredAdminEmail) {
+        const configuredAdminPassword = process.env.ADMIN_PASSWORD;
+        if (
+            !configuredAdminPassword ||
+            !timingSafeStringEquals(password, configuredAdminPassword)
+        ) {
+            throw new Error("Invalid email or password");
+        }
+
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not configured");
+        }
+
+        const admin = await syncConfiguredAdmin(
+            configuredAdminEmail,
+            configuredAdminPassword
+        );
+        return createLoginResponse(admin);
+    }
 
     const user = await prisma.user.findUnique({
         where: { email: normalizedEmail },
@@ -368,28 +484,5 @@ export const loginUser = async ({ email, password }) => {
         throw new Error("Invalid email or password");
     }
 
-    if (!process.env.JWT_SECRET) {
-        throw new Error("JWT_SECRET is not configured");
-    }
-
-    const token = jwt.sign(
-        {
-            userId: user.userId,
-            email: user.email,
-        },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-    );
-
-    return {
-        message: "Login successful",
-        token,
-        user: {
-            userId: user.userId,
-            fullName: user.fullName,
-            email: user.email,
-            phone: user.phone,
-            role: user.role,
-        },
-    };
+    return createLoginResponse(user);
 };
