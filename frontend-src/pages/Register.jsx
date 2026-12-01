@@ -74,6 +74,32 @@ function Register() {
               and mentorship designed to make you industry-ready from day one.
             </p>
 
+            <section className="register-workshop-overview" aria-labelledby="register-workshop-title">
+              <span className="register-workshop-eyebrow">
+                Hands-on learning · NammaQA
+              </span>
+              <h2 id="register-workshop-title">Workshops</h2>
+              <p className="register-workshop-description">
+                Hands-on learning sessions led by active industry professionals.
+                Small batches, real-world tools, practical exercises, and interactive
+                guidance — focused on learning by doing, not just theory.
+              </p>
+              <div className="register-workshop-stats" aria-label="Workshop community stats">
+                <div>
+                  <p className="register-workshop-stat-value">8</p>
+                  <p className="register-workshop-stat-label">Workshops Conducted</p>
+                </div>
+                <div>
+                  <p className="register-workshop-stat-value">2351</p>
+                  <p className="register-workshop-stat-label">Participants</p>
+                </div>
+                <div>
+                  <p className="register-workshop-stat-value">100%</p>
+                  <p className="register-workshop-stat-label">Community Driven</p>
+                </div>
+              </div>
+            </section>
+
             <div className="pitch-highlights">
               <div className="pitch-highlight-item accent-gold">
                 <h3>Hands-on workshops</h3>

@@ -389,7 +389,17 @@ function WorkshopDetails() {
 
             {/* Below Details: Register Button, Timer, Certificate Availability */}
             <section className="details-action-section" aria-label="Workshop Registration and Certificate">
-              {isRegistered ? (
+              {workshop.status === "COMPLETED" ? (
+                <div className="details-register-cta-row">
+                  <button
+                    type="button"
+                    className="btn-register-details"
+                    disabled
+                  >
+                    Registration Closed
+                  </button>
+                </div>
+              ) : isRegistered ? (
                 <div className="details-registered-panel">
                   <div className="details-registered-status">
                     <CheckCircleIcon size={20} />
