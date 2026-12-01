@@ -1,10 +1,19 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { PortalFooter, PortalNavbar } from "../components/PortalChrome";
 import { AlertCircleIcon, DownloadIcon, EyeIcon, RefreshCwIcon } from "../components/Icons";
-import { getCertificateFilename } from "../utils/certificateFilename";
 import "./certificates.css";
+
+function formatDate(value) {
+    if (!value) return "—";
+    return new Date(value).toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+    });
+}
 
 function StudentCertificates() {
     const [certificates, setCertificates] = useState([]);
@@ -14,12 +23,6 @@ function StudentCertificates() {
     const [downloadingId, setDownloadingId] = useState(null);
     const [viewingId, setViewingId] = useState(null);
     const navigate = useNavigate();
-    const location = useLocation();
-    const [searchParams] = useSearchParams();
-    const requestedCertificateId = Number(searchParams.get("certificateId"));
-    const loginPath = `/login?returnTo=${encodeURIComponent(
-        `${location.pathname}${location.search}`
-    )}`;
 
     const fetchCertificates = async () => {
         try {
@@ -32,7 +35,7 @@ function StudentCertificates() {
             console.error("Student certificates load error:", requestError);
             if (requestError.response?.status === 401) {
                 localStorage.removeItem("token");
-                navigate(loginPath, { replace: true });
+                navigate("/", { replace: true });
                 return;
             }
             setError(
@@ -60,7 +63,7 @@ function StudentCertificates() {
 
                 if (requestError.response?.status === 401) {
                     localStorage.removeItem("token");
-                    navigate(loginPath, { replace: true });
+                    navigate("/", { replace: true });
                     return;
                 }
                 setError(
@@ -75,17 +78,7 @@ function StudentCertificates() {
         return () => {
             active = false;
         };
-    }, [navigate, loginPath]);
-
-    useEffect(() => {
-        if (loading || !Number.isInteger(requestedCertificateId) || requestedCertificateId <= 0) {
-            return;
-        }
-
-        document
-            .getElementById(`certificate-${requestedCertificateId}`)
-            ?.scrollIntoView({ behavior: "smooth", block: "center" });
-    }, [certificates, loading, requestedCertificateId]);
+    }, [navigate]);
 
     const downloadCertificate = async (certificate) => {
         try {
@@ -99,11 +92,11 @@ function StudentCertificates() {
             );
             const link = document.createElement("a");
             link.href = url;
-            link.download = getCertificateFilename(response.headers);
+            link.download = `${certificate.certificateNumber}.pdf`;
             document.body.appendChild(link);
             link.click();
             link.remove();
-            window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+            URL.revokeObjectURL(url);
         } catch (requestError) {
             console.error("Student certificate download error:", requestError);
             let message = "Unable to download this certificate. Please try again.";
@@ -113,6 +106,10 @@ function StudentCertificates() {
                 try {
                     const errorBody = JSON.parse(await responseData.text());
                     const messages = {
+                        CERTIFICATE_FILE_NOT_FOUND:
+                            "The emailed certificate file could not be retrieved. Please contact an administrator.",
+                        CERTIFICATE_EMAIL_NOT_SENT:
+                            "The certificate is available to download after it has been sent to your email.",
                         CERTIFICATE_NOT_FOUND: "Certificate not found.",
                     };
                     message = messages[errorBody.message] || errorBody.message || message;
@@ -125,7 +122,7 @@ function StudentCertificates() {
 
             if (requestError.response?.status === 401) {
                 localStorage.removeItem("token");
-                navigate(loginPath, { replace: true });
+                navigate("/", { replace: true });
                 return;
             }
 
@@ -136,13 +133,6 @@ function StudentCertificates() {
     };
 
     const viewCertificate = async (certificate) => {
-        const viewer = window.open("about:blank", "_blank");
-        if (!viewer) {
-            setError("Allow pop-ups to view your certificate.");
-            return;
-        }
-        viewer.opener = null;
-
         try {
             setViewingId(certificate.certificateId);
             const response = await api.get(
@@ -152,16 +142,10 @@ function StudentCertificates() {
             const pdfUrl = URL.createObjectURL(
                 new Blob([response.data], { type: "application/pdf" })
             );
-            viewer.location.href = pdfUrl;
+            window.open(pdfUrl, "_blank", "noopener,noreferrer");
             window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
         } catch (requestError) {
-            viewer.close();
             console.error("Student certificate preview error:", requestError);
-            if (requestError.response?.status === 401) {
-                localStorage.removeItem("token");
-                navigate(loginPath, { replace: true });
-                return;
-            }
             setError("Unable to view this certificate. Please try again.");
         } finally {
             setViewingId(null);
@@ -221,43 +205,54 @@ function StudentCertificates() {
                 ) : (
                     <div className="student-certificate-list">
                         {certificates.map((certificate) => (
-                            <article
-                                className="student-certificate-card"
-                                id={`certificate-${certificate.certificateId}`}
-                                key={certificate.certificateId}
-                            >
+                            <article className="student-certificate-card" key={certificate.certificateId}>
                                 <div className="student-certificate-card-header">
                                     <div>
                                         <p className="certificate-eyebrow">WORKSHOP CERTIFICATE</p>
                                         <h2>{certificate.workshopName}</h2>
                                     </div>
                                     <div className="student-certificate-card-actions">
-                                        <button
-                                            type="button"
-                                            className="student-certificate-view"
-                                            onClick={() => viewCertificate(certificate)}
-                                            disabled={viewingId === certificate.certificateId}
-                                        >
-                                            <EyeIcon size={16} />
-                                            {viewingId === certificate.certificateId ? "Opening..." : "View Certificate"}
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="student-certificate-download"
-                                            onClick={() => downloadCertificate(certificate)}
-                                            disabled={downloadingId === certificate.certificateId}
-                                        >
-                                            {downloadingId === certificate.certificateId ? (
-                                                "Preparing download..."
-                                            ) : (
-                                                <>
-                                                    <DownloadIcon size={16} />
-                                                    Download Certificate
-                                                </>
-                                            )}
-                                        </button>
+                                        <span className="certificate-badge approved">Approved</span>
+                                        {certificate.emailStatus === "SENT" && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    className="student-certificate-view"
+                                                    onClick={() => viewCertificate(certificate)}
+                                                    disabled={viewingId === certificate.certificateId}
+                                                >
+                                                    <EyeIcon size={16} />
+                                                    {viewingId === certificate.certificateId ? "Opening..." : "View Certificate"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    className="student-certificate-download"
+                                                    onClick={() => downloadCertificate(certificate)}
+                                                    disabled={downloadingId === certificate.certificateId}
+                                                >
+                                                    {downloadingId === certificate.certificateId ? (
+                                                        "Preparing download..."
+                                                    ) : (
+                                                        <>
+                                                            <DownloadIcon size={16} />
+                                                            Download Certificate
+                                                        </>
+                                                    )}
+                                                </button>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
+                                <div className="student-certificate-meta">
+                                    <div><span>Certificate number</span><strong>{certificate.certificateNumber}</strong></div>
+                                    <div><span>Generated date</span><strong>{formatDate(certificate.generatedAt)}</strong></div>
+                                    <div><span>Approval status</span><strong>Approved</strong></div>
+                                </div>
+                                {certificate.emailStatus !== "SENT" && (
+                                    <p className="student-certificate-availability-message" role="status">
+                                        Your certificate will be available to download after it has been sent to your email.
+                                    </p>
+                                )}
                             </article>
                         ))}
                     </div>

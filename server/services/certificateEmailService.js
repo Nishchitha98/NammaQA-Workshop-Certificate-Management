@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js";
 import { sendEmail } from "../utils/email.js";
+import { getCertificatePdfBuffer } from "./googleDriveStorageService.js";
 
 const STALE_SENDING_WINDOW_MS = 15 * 60 * 1000;
 const RETRYABLE_STATUSES = ["PENDING", "FAILED"];
@@ -32,18 +33,21 @@ const sanitizeError = (error) =>
         .replace(/(password|authorization|token|secret|api[\s_-]?key)\s*[:=]\s*\S+/gi, "$1=[redacted]")
         .slice(0, 1000);
 
-const createEmailHtml = ({
-    studentName,
-    workshopName,
-    certificateNumber,
-    workshopDate,
-    downloadUrl,
-}) => {
+const describeDriveDownloadError = (error) => {
+    const status = Number(error?.response?.status || error?.status || error?.code);
+    if (status === 404) {
+        return new Error(
+            "Private Google Drive returned 404 for this certificate PDF. Check that the stored Drive file still exists and is accessible to the configured Drive account."
+        );
+    }
+    return new Error(`Private Google Drive download failed: ${sanitizeError(error)}`);
+};
+
+const createEmailHtml = ({ studentName, workshopName, certificateNumber, workshopDate }) => {
     const name = escapeHtml(studentName);
     const workshop = escapeHtml(workshopName);
     const number = escapeHtml(certificateNumber);
     const date = escapeHtml(getWorkshopDate(workshopDate));
-    const link = escapeHtml(downloadUrl);
 
     return `<!doctype html>
 <html lang="en">
@@ -56,61 +60,20 @@ const createEmailHtml = ({
     </td></tr>
     <tr><td style="padding:28px 30px;font-size:15px;line-height:1.7;">
       <p style="margin:0 0 16px;">Dear ${name},</p>
-      <p style="margin:0 0 16px;"><strong>Congratulations!</strong> Thank you for participating in <strong>${workshop}</strong>. Your approved certificate is ready to view and download.</p>
+      <p style="margin:0 0 16px;"><strong>Congratulations!</strong> Thank you for participating in <strong>${workshop}</strong>. We are pleased to share your participation certificate, attached to this email as a PDF.</p>
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:22px 0;background:#f5f8fd;border:1px solid #e5ebf4;border-radius:8px;">
         <tr><td style="padding:14px 16px;color:#637189;font-size:13px;">Certificate Number</td><td style="padding:14px 16px;text-align:right;color:#1d355f;font-size:13px;font-weight:bold;">${number}</td></tr>
         <tr><td style="padding:0 16px 14px;color:#637189;font-size:13px;">Workshop</td><td style="padding:0 16px 14px;text-align:right;color:#1d355f;font-size:13px;font-weight:bold;">${workshop}</td></tr>
         <tr><td style="padding:0 16px 14px;color:#637189;font-size:13px;">Workshop Date</td><td style="padding:0 16px 14px;text-align:right;color:#1d355f;font-size:13px;font-weight:bold;">${date}</td></tr>
       </table>
-      <p style="margin:24px 0;text-align:center;"><a href="${link}" style="display:inline-block;padding:12px 22px;background:#173b70;border-radius:6px;color:#ffffff;font-weight:bold;text-decoration:none;">View and download certificate</a></p>
-      <p style="margin:0 0 16px;">Sign in to the College Workshop Registration and Certificate Management System to access your certificate. For your security, this link does not include a copy of the PDF.</p>
+      <p style="margin:0 0 16px;">You can also view or download your approved certificate by logging into the College Workshop Registration and Certificate Management System.</p>
       <p style="margin:0 0 16px;">Thank you for being part of this workshop.</p>
       <p style="margin:0;">Regards,<br><strong>Workshop Management Team</strong></p>
     </td></tr>
   </table>
-  <p style="max-width:620px;margin:16px auto 0;color:#7b8798;text-align:center;font-size:11px;line-height:1.5;">This is an automated certificate delivery message. Sign in to view or download your certificate securely.</p>
+  <p style="max-width:620px;margin:16px auto 0;color:#7b8798;text-align:center;font-size:11px;line-height:1.5;">This is an automated certificate delivery message. Please keep the attached PDF for your records.</p>
 </body>
 </html>`;
-};
-
-const createCertificateDownloadUrl = (certificateId) => {
-    const configuredBaseUrl = process.env.APP_BASE_URL?.trim();
-    const vercelHost =
-        process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
-        process.env.VERCEL_URL?.trim();
-    const vercelBaseUrl = vercelHost
-        ? /^https?:\/\//i.test(vercelHost)
-            ? vercelHost
-            : `https://${vercelHost}`
-        : "";
-    const localBaseUrl =
-        process.env.NODE_ENV === "production"
-            ? ""
-            : `http://localhost:${process.env.PORT?.trim() || "3000"}`;
-    const baseUrlValue = configuredBaseUrl || vercelBaseUrl || localBaseUrl;
-
-    if (!baseUrlValue) {
-        throw new Error(
-            "APP_BASE_URL or a Vercel deployment URL is not configured"
-        );
-    }
-
-    let baseUrl;
-    try {
-        baseUrl = new URL(baseUrlValue);
-    } catch {
-        throw new Error(
-            "APP_BASE_URL or the Vercel deployment URL must be a valid absolute URL"
-        );
-    }
-
-    if (!["http:", "https:"].includes(baseUrl.protocol)) {
-        throw new Error("APP_BASE_URL must use HTTP or HTTPS");
-    }
-
-    const certificateUrl = new URL("/certificates", baseUrl.origin);
-    certificateUrl.searchParams.set("certificateId", String(certificateId));
-    return certificateUrl.toString();
 };
 
 const getCertificate = async (certificateId) => {
@@ -146,6 +109,10 @@ const getCertificate = async (certificateId) => {
     if (certificate.emailStatus === "SENDING") {
         throw new Error("EMAIL_ALREADY_SENDING");
     }
+    if (!certificate.driveFileId) {
+        throw new Error("CERTIFICATE_FILE_NOT_FOUND");
+    }
+
     const recipient = certificate.registration?.user?.email?.trim();
     if (
         !certificate.registration?.user ||
@@ -188,6 +155,7 @@ const claimEmailAttempt = async (certificateId, allowedStatuses) => {
             generationStatus: "GENERATED",
             approvalStatus: "APPROVED",
             emailStatus: { in: allowedStatuses },
+            driveFileId: { not: null },
         },
         data: {
             emailStatus: "SENDING",
@@ -246,6 +214,20 @@ const deliverCertificateEmail = async (certificateId, allowedStatuses) => {
     );
     const { user, workshop } = certificate.registration;
 
+    let pdfBuffer;
+    try {
+        pdfBuffer = await getCertificatePdfBuffer(certificate.driveFileId);
+        if (!Buffer.isBuffer(pdfBuffer) || pdfBuffer.length === 0) {
+            throw new Error("Google Drive returned an empty certificate PDF.");
+        }
+    } catch (error) {
+        await updateAttemptFailure(
+            certificate.certificateId,
+            attemptAt,
+            describeDriveDownloadError(error)
+        );
+    }
+
     let info;
     try {
         const subjectWorkshopName = workshop.workshopName.replace(/[\r\n]+/g, " ").trim();
@@ -257,8 +239,12 @@ const deliverCertificateEmail = async (certificateId, allowedStatuses) => {
                 workshopName: workshop.workshopName,
                 certificateNumber: certificate.certificateNumber,
                 workshopDate: workshop.workshopDate,
-                downloadUrl: createCertificateDownloadUrl(certificate.certificateId),
             }),
+            [{
+                filename: `${certificate.certificateNumber}.pdf`,
+                content: pdfBuffer,
+                contentType: "application/pdf",
+            }]
         );
     } catch (error) {
         await updateAttemptFailure(certificate.certificateId, attemptAt, error);
@@ -327,6 +313,7 @@ const isValidCandidate = (certificate) =>
     certificate.generationStatus === "GENERATED" &&
     certificate.approvalStatus === "APPROVED" &&
     RETRYABLE_STATUSES.includes(certificate.emailStatus) &&
+    Boolean(certificate.driveFileId) &&
     Boolean(certificate.registration?.user) &&
     Boolean(certificate.registration?.workshop) &&
     isValidCertificateRecipient(certificate.registration?.user?.email);
@@ -402,6 +389,7 @@ export const sendAllEligibleCertificateEmails = async () => {
             generationStatus: "GENERATED",
             approvalStatus: "APPROVED",
             emailStatus: { in: RETRYABLE_STATUSES },
+            driveFileId: { not: null },
         },
         include: certificateRelations,
         orderBy: { certificateId: "asc" },
@@ -424,42 +412,4 @@ export const retryFailedCertificateEmails = async () => {
         orderBy: { certificateId: "asc" },
     });
     return processBatch(candidates, (id) => retryCertificateEmail(id));
-};
-
-export const sendCertificateEmailsForIds = async (certificateIds) => {
-    if (
-        !Array.isArray(certificateIds) ||
-        certificateIds.some((id) => !Number.isInteger(id) || id <= 0)
-    ) {
-        throw new Error("INVALID_CERTIFICATE_IDS");
-    }
-
-    const ids = [...new Set(certificateIds)];
-    if (ids.length === 0) {
-        return {
-            success: true,
-            totalEligible: 0,
-            sent: 0,
-            failed: 0,
-            skipped: 0,
-            results: [],
-        };
-    }
-
-    await recoverStaleCertificateEmailAttempts();
-    const candidates = await prisma.certificate.findMany({
-        where: {
-            certificateId: { in: ids },
-            generationStatus: "GENERATED",
-            approvalStatus: "APPROVED",
-            emailStatus: { in: RETRYABLE_STATUSES },
-        },
-        include: certificateRelations,
-        orderBy: { certificateId: "asc" },
-    });
-
-    return processBatch(
-        candidates.filter(isValidCandidate),
-        (id) => deliverCertificateEmail(id, RETRYABLE_STATUSES)
-    );
 };

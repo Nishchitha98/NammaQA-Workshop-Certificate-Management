@@ -175,9 +175,7 @@ export function WorkshopCountdown({
         <button
           type="button"
           className="card-action-btn register"
-          onClick={() =>
-            onDownloadCertificate(registration.certificate.certificateId)
-          }
+          onClick={() => onDownloadCertificate(registration.registrationId)}
         >
           Download Certificate
         </button>

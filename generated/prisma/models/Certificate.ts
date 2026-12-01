@@ -9,8 +9,8 @@
  * 🟢 You can import this file directly.
  */
 import type * as runtime from "@prisma/client/runtime/client"
-import type * as $Enums from "../enums"
-import type * as Prisma from "../internal/prismaNamespace"
+import type * as $Enums from "../enums.ts"
+import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Certificate
@@ -44,6 +44,9 @@ export type CertificateMinAggregateOutputType = {
   certificateId: number | null
   registrationId: number | null
   certificateNumber: string | null
+  certificateFile: string | null
+  certificateLink: string | null
+  driveFileId: string | null
   generationStatus: string | null
   approvalStatus: string | null
   approvedAt: Date | null
@@ -61,6 +64,9 @@ export type CertificateMaxAggregateOutputType = {
   certificateId: number | null
   registrationId: number | null
   certificateNumber: string | null
+  certificateFile: string | null
+  certificateLink: string | null
+  driveFileId: string | null
   generationStatus: string | null
   approvalStatus: string | null
   approvedAt: Date | null
@@ -78,6 +84,9 @@ export type CertificateCountAggregateOutputType = {
   certificateId: number
   registrationId: number
   certificateNumber: number
+  certificateFile: number
+  certificateLink: number
+  driveFileId: number
   generationStatus: number
   approvalStatus: number
   approvedAt: number
@@ -111,6 +120,9 @@ export type CertificateMinAggregateInputType = {
   certificateId?: true
   registrationId?: true
   certificateNumber?: true
+  certificateFile?: true
+  certificateLink?: true
+  driveFileId?: true
   generationStatus?: true
   approvalStatus?: true
   approvedAt?: true
@@ -128,6 +140,9 @@ export type CertificateMaxAggregateInputType = {
   certificateId?: true
   registrationId?: true
   certificateNumber?: true
+  certificateFile?: true
+  certificateLink?: true
+  driveFileId?: true
   generationStatus?: true
   approvalStatus?: true
   approvedAt?: true
@@ -145,6 +160,9 @@ export type CertificateCountAggregateInputType = {
   certificateId?: true
   registrationId?: true
   certificateNumber?: true
+  certificateFile?: true
+  certificateLink?: true
+  driveFileId?: true
   generationStatus?: true
   approvalStatus?: true
   approvedAt?: true
@@ -249,6 +267,9 @@ export type CertificateGroupByOutputType = {
   certificateId: number
   registrationId: number
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId: string | null
   generationStatus: string
   approvalStatus: string
   approvedAt: Date | null
@@ -289,6 +310,9 @@ export type CertificateWhereInput = {
   certificateId?: Prisma.IntFilter<"Certificate"> | number
   registrationId?: Prisma.IntFilter<"Certificate"> | number
   certificateNumber?: Prisma.StringFilter<"Certificate"> | string
+  certificateFile?: Prisma.StringFilter<"Certificate"> | string
+  certificateLink?: Prisma.StringFilter<"Certificate"> | string
+  driveFileId?: Prisma.StringNullableFilter<"Certificate"> | string | null
   generationStatus?: Prisma.StringFilter<"Certificate"> | string
   approvalStatus?: Prisma.StringFilter<"Certificate"> | string
   approvedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
@@ -307,6 +331,9 @@ export type CertificateOrderByWithRelationInput = {
   certificateId?: Prisma.SortOrder
   registrationId?: Prisma.SortOrder
   certificateNumber?: Prisma.SortOrder
+  certificateFile?: Prisma.SortOrder
+  certificateLink?: Prisma.SortOrder
+  driveFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   generationStatus?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -329,6 +356,9 @@ export type CertificateWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
   OR?: Prisma.CertificateWhereInput[]
   NOT?: Prisma.CertificateWhereInput | Prisma.CertificateWhereInput[]
+  certificateFile?: Prisma.StringFilter<"Certificate"> | string
+  certificateLink?: Prisma.StringFilter<"Certificate"> | string
+  driveFileId?: Prisma.StringNullableFilter<"Certificate"> | string | null
   generationStatus?: Prisma.StringFilter<"Certificate"> | string
   approvalStatus?: Prisma.StringFilter<"Certificate"> | string
   approvedAt?: Prisma.DateTimeNullableFilter<"Certificate"> | Date | string | null
@@ -347,6 +377,9 @@ export type CertificateOrderByWithAggregationInput = {
   certificateId?: Prisma.SortOrder
   registrationId?: Prisma.SortOrder
   certificateNumber?: Prisma.SortOrder
+  certificateFile?: Prisma.SortOrder
+  certificateLink?: Prisma.SortOrder
+  driveFileId?: Prisma.SortOrderInput | Prisma.SortOrder
   generationStatus?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -372,6 +405,9 @@ export type CertificateScalarWhereWithAggregatesInput = {
   certificateId?: Prisma.IntWithAggregatesFilter<"Certificate"> | number
   registrationId?: Prisma.IntWithAggregatesFilter<"Certificate"> | number
   certificateNumber?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  certificateFile?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  certificateLink?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
+  driveFileId?: Prisma.StringNullableWithAggregatesFilter<"Certificate"> | string | null
   generationStatus?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   approvalStatus?: Prisma.StringWithAggregatesFilter<"Certificate"> | string
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Certificate"> | Date | string | null
@@ -387,6 +423,9 @@ export type CertificateScalarWhereWithAggregatesInput = {
 
 export type CertificateCreateInput = {
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId?: string | null
   generationStatus?: string
   approvalStatus?: string
   approvedAt?: Date | string | null
@@ -405,6 +444,9 @@ export type CertificateUncheckedCreateInput = {
   certificateId?: number
   registrationId: number
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId?: string | null
   generationStatus?: string
   approvalStatus?: string
   approvedAt?: Date | string | null
@@ -420,6 +462,9 @@ export type CertificateUncheckedCreateInput = {
 
 export type CertificateUpdateInput = {
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -438,6 +483,9 @@ export type CertificateUncheckedUpdateInput = {
   certificateId?: Prisma.IntFieldUpdateOperationsInput | number
   registrationId?: Prisma.IntFieldUpdateOperationsInput | number
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -455,6 +503,9 @@ export type CertificateCreateManyInput = {
   certificateId?: number
   registrationId: number
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId?: string | null
   generationStatus?: string
   approvalStatus?: string
   approvedAt?: Date | string | null
@@ -470,6 +521,9 @@ export type CertificateCreateManyInput = {
 
 export type CertificateUpdateManyMutationInput = {
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -487,6 +541,9 @@ export type CertificateUncheckedUpdateManyInput = {
   certificateId?: Prisma.IntFieldUpdateOperationsInput | number
   registrationId?: Prisma.IntFieldUpdateOperationsInput | number
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -515,6 +572,9 @@ export type CertificateCountOrderByAggregateInput = {
   certificateId?: Prisma.SortOrder
   registrationId?: Prisma.SortOrder
   certificateNumber?: Prisma.SortOrder
+  certificateFile?: Prisma.SortOrder
+  certificateLink?: Prisma.SortOrder
+  driveFileId?: Prisma.SortOrder
   generationStatus?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -539,6 +599,9 @@ export type CertificateMaxOrderByAggregateInput = {
   certificateId?: Prisma.SortOrder
   registrationId?: Prisma.SortOrder
   certificateNumber?: Prisma.SortOrder
+  certificateFile?: Prisma.SortOrder
+  certificateLink?: Prisma.SortOrder
+  driveFileId?: Prisma.SortOrder
   generationStatus?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -556,6 +619,9 @@ export type CertificateMinOrderByAggregateInput = {
   certificateId?: Prisma.SortOrder
   registrationId?: Prisma.SortOrder
   certificateNumber?: Prisma.SortOrder
+  certificateFile?: Prisma.SortOrder
+  certificateLink?: Prisma.SortOrder
+  driveFileId?: Prisma.SortOrder
   generationStatus?: Prisma.SortOrder
   approvalStatus?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
@@ -610,6 +676,9 @@ export type CertificateUncheckedUpdateOneWithoutRegistrationNestedInput = {
 
 export type CertificateCreateWithoutRegistrationInput = {
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId?: string | null
   generationStatus?: string
   approvalStatus?: string
   approvedAt?: Date | string | null
@@ -626,6 +695,9 @@ export type CertificateCreateWithoutRegistrationInput = {
 export type CertificateUncheckedCreateWithoutRegistrationInput = {
   certificateId?: number
   certificateNumber: string
+  certificateFile: string
+  certificateLink: string
+  driveFileId?: string | null
   generationStatus?: string
   approvalStatus?: string
   approvedAt?: Date | string | null
@@ -657,6 +729,9 @@ export type CertificateUpdateToOneWithWhereWithoutRegistrationInput = {
 
 export type CertificateUpdateWithoutRegistrationInput = {
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -673,6 +748,9 @@ export type CertificateUpdateWithoutRegistrationInput = {
 export type CertificateUncheckedUpdateWithoutRegistrationInput = {
   certificateId?: Prisma.IntFieldUpdateOperationsInput | number
   certificateNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateFile?: Prisma.StringFieldUpdateOperationsInput | string
+  certificateLink?: Prisma.StringFieldUpdateOperationsInput | string
+  driveFileId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   generationStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvalStatus?: Prisma.StringFieldUpdateOperationsInput | string
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -692,6 +770,9 @@ export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   certificateId?: boolean
   registrationId?: boolean
   certificateNumber?: boolean
+  certificateFile?: boolean
+  certificateLink?: boolean
+  driveFileId?: boolean
   generationStatus?: boolean
   approvalStatus?: boolean
   approvedAt?: boolean
@@ -712,6 +793,9 @@ export type CertificateSelectScalar = {
   certificateId?: boolean
   registrationId?: boolean
   certificateNumber?: boolean
+  certificateFile?: boolean
+  certificateLink?: boolean
+  driveFileId?: boolean
   generationStatus?: boolean
   approvalStatus?: boolean
   approvedAt?: boolean
@@ -725,7 +809,7 @@ export type CertificateSelectScalar = {
   emailedAt?: boolean
 }
 
-export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"certificateId" | "registrationId" | "certificateNumber" | "generationStatus" | "approvalStatus" | "approvedAt" | "approvedBy" | "emailStatus" | "emailAttempts" | "emailError" | "emailMessageId" | "emailLastAttemptAt" | "generatedAt" | "emailedAt", ExtArgs["result"]["certificate"]>
+export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"certificateId" | "registrationId" | "certificateNumber" | "certificateFile" | "certificateLink" | "driveFileId" | "generationStatus" | "approvalStatus" | "approvedAt" | "approvedBy" | "emailStatus" | "emailAttempts" | "emailError" | "emailMessageId" | "emailLastAttemptAt" | "generatedAt" | "emailedAt", ExtArgs["result"]["certificate"]>
 export type CertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
 }
@@ -739,6 +823,9 @@ export type $CertificatePayload<ExtArgs extends runtime.Types.Extensions.Interna
     certificateId: number
     registrationId: number
     certificateNumber: string
+    certificateFile: string
+    certificateLink: string
+    driveFileId: string | null
     generationStatus: string
     approvalStatus: string
     approvedAt: Date | null
@@ -1123,6 +1210,9 @@ export interface CertificateFieldRefs {
   readonly certificateId: Prisma.FieldRef<"Certificate", 'Int'>
   readonly registrationId: Prisma.FieldRef<"Certificate", 'Int'>
   readonly certificateNumber: Prisma.FieldRef<"Certificate", 'String'>
+  readonly certificateFile: Prisma.FieldRef<"Certificate", 'String'>
+  readonly certificateLink: Prisma.FieldRef<"Certificate", 'String'>
+  readonly driveFileId: Prisma.FieldRef<"Certificate", 'String'>
   readonly generationStatus: Prisma.FieldRef<"Certificate", 'String'>
   readonly approvalStatus: Prisma.FieldRef<"Certificate", 'String'>
   readonly approvedAt: Prisma.FieldRef<"Certificate", 'DateTime'>

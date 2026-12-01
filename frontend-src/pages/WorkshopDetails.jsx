@@ -21,7 +21,6 @@ import {
   Spinner,
   ArrowRightIcon,
 } from "../components/Icons";
-import { getCertificateFilename } from "../utils/certificateFilename";
 
 function parseDescriptionContent(description) {
   if (!description) {
@@ -139,13 +138,13 @@ function WorkshopDetails() {
     }
   };
 
-  const handleDownloadCertificate = async (certificateId) => {
+  const handleDownloadCertificate = async (registrationId) => {
     try {
       setError("");
       setMessage("");
 
       const response = await api.get(
-        `/certificates/my/${certificateId}/download`,
+        `/certificates/download/${registrationId}`,
         {
           responseType: "blob",
         }
@@ -154,11 +153,11 @@ function WorkshopDetails() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", getCertificateFilename(response.headers));
+      link.setAttribute("download", `certificate_${registrationId}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+      window.URL.revokeObjectURL(url);
 
       setMessage("Certificate downloaded successfully!");
     } catch (err) {
@@ -170,19 +169,7 @@ function WorkshopDetails() {
         return;
       }
 
-      const responseData = err.response?.data;
-      let errorMessage = "Certificate could not be downloaded. Please try again.";
-      if (responseData instanceof Blob) {
-        try {
-          const errorBody = JSON.parse(await responseData.text());
-          errorMessage = errorBody.message || errorMessage;
-        } catch {
-          errorMessage = "Certificate could not be downloaded. Please try again.";
-        }
-      } else {
-        errorMessage = responseData?.message || errorMessage;
-      }
-      setError(errorMessage);
+      setError("Certificate could not be downloaded. Please try again.");
     }
   };
 

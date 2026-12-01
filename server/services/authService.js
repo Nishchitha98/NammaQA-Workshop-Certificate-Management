@@ -10,8 +10,8 @@ export const registerUser = async ({
     fullName,
     email,
 }) => {
-    if (!email) {
-        throw new Error("Email is required");
+    if (!fullName || !email) {
+        throw new Error("Full name and email are required");
     }
 
     const normalizedEmail = email.trim().toLowerCase();
@@ -27,10 +27,6 @@ export const registerUser = async ({
                 ? "ACCOUNT_EXISTS"
                 : "EMAIL_NOT_VERIFIED"
         );
-    }
-
-    if (!fullName) {
-        throw new Error("Full name is required");
     }
 
     // Create a temporary student record so OTP verification can be handled
