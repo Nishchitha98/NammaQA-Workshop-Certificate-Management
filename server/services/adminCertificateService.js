@@ -1,6 +1,6 @@
 
 import { prisma } from "../config/prisma.js";
-import { getCertificatePdfStream } from "./googleDriveStorageService.js";
+import { generateCertificatePdf } from "./certificatePdfService.js";
 import {
     isValidCertificateRecipient,
     recoverStaleCertificateEmailAttempts,
@@ -8,7 +8,6 @@ import {
 
 /**
  * Returns all certificates with student and workshop details.
- * driveFileId is never included in the returned objects.
  */
 export const getAllCertificates = async () => {
     await recoverStaleCertificateEmailAttempts();
@@ -28,7 +27,6 @@ export const getAllCertificates = async () => {
             generatedAt: true,
             approvedAt: true,
             approvedBy: true,
-            driveFileId: true,
             registration: {
                 select: {
                     user: {
@@ -71,7 +69,6 @@ export const getAllCertificates = async () => {
             cert.generationStatus === "GENERATED" &&
             cert.approvalStatus === "APPROVED" &&
             ["PENDING", "FAILED"].includes(cert.emailStatus) &&
-            Boolean(cert.driveFileId) &&
             isValidCertificateRecipient(cert.registration?.user?.email),
         workshop: {
             workshopId: cert.registration?.workshop?.workshopId ?? null,
@@ -263,10 +260,9 @@ export const bulkApproveCertificates = async (certificateIds, adminUserId) => {
 };
 
 /**
- * Streams the PDF of a certificate from Google Drive (admin only).
- * Returns { stream, certificateNumber }.
+ * Generates a certificate PDF in memory for the admin preview.
  */
-export const streamCertificatePdfForAdmin = async (certificateId) => {
+export const generateCertificatePdfForAdmin = async (certificateId) => {
     const id = Number(certificateId);
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error("INVALID_CERTIFICATE_ID");
@@ -277,8 +273,22 @@ export const streamCertificatePdfForAdmin = async (certificateId) => {
         select: {
             certificateId: true,
             certificateNumber: true,
-            driveFileId: true,
             generationStatus: true,
+            registration: {
+                select: {
+                    user: {
+                        select: {
+                            fullName: true,
+                        },
+                    },
+                    workshop: {
+                        select: {
+                            workshopName: true,
+                            workshopDate: true,
+                        },
+                    },
+                },
+            },
         },
     });
 
@@ -290,11 +300,20 @@ export const streamCertificatePdfForAdmin = async (certificateId) => {
         throw new Error("CERTIFICATE_NOT_GENERATED");
     }
 
-    if (!cert.driveFileId) {
-        throw new Error("CERTIFICATE_FILE_NOT_FOUND");
+    if (!cert.registration?.user || !cert.registration?.workshop) {
+        throw new Error("CERTIFICATE_NOT_FOUND");
     }
 
-    const stream = await getCertificatePdfStream(cert.driveFileId);
-
-    return { stream, certificateNumber: cert.certificateNumber };
+    const { user, workshop } = cert.registration;
+    return {
+        pdfBuffer: await generateCertificatePdf({
+            studentName: user.fullName,
+            workshopName: workshop.workshopName,
+            workshopDate: workshop.workshopDate,
+            certificateNumber: cert.certificateNumber,
+        }),
+        certificateNumber: cert.certificateNumber,
+        studentName: user.fullName,
+        workshopName: workshop.workshopName,
+    };
 };

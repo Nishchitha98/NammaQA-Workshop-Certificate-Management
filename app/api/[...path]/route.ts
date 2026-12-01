@@ -2,21 +2,17 @@ import "server-only";
 
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
-import crypto from "node:crypto";
-import { readFile } from "node:fs/promises";
 
 import { prisma } from "@/server/config/prisma.js";
 import { registerUser, verifyUserOTP, resendUserOTP, completeRegistration, loginUser } from "@/server/services/authService.js";
 import { getAllWorkshops, getAllAdminWorkshops, getWorkshopById, createWorkshop, updateWorkshop, deleteWorkshop } from "@/server/services/workshopService.js";
 import { registerForWorkshop, getWorkshopRegistration, getMyRegistrations } from "@/server/services/registrationService.js";
 import { getAdminDashboardStats, getAdminStudents, getAdminRegistrations, getAdminFeedback } from "@/server/services/adminService.js";
-import { getAllCertificates, getCertificateDetails, approveCertificate, bulkApproveCertificates, streamCertificatePdfForAdmin } from "@/server/services/adminCertificateService.js";
-import { sendCertificateEmail, retryCertificateEmail, sendAllEligibleCertificateEmails, retryFailedCertificateEmails } from "@/server/services/certificateEmailService.js";
+import { getAllCertificates, getCertificateDetails, approveCertificate, bulkApproveCertificates, generateCertificatePdfForAdmin } from "@/server/services/adminCertificateService.js";
+import { sendCertificateEmail, retryCertificateEmail, sendAllEligibleCertificateEmails, retryFailedCertificateEmails, sendCertificateEmailsForIds } from "@/server/services/certificateEmailService.js";
 import { generateCertificateForRegistration } from "@/server/services/certificateGenerationService.js";
 import { generateCertificatesForWorkshop } from "@/server/services/certificateGenerationService.js";
 import { getMyCertificates, getStudentCertificateById } from "@/server/services/certificateService.js";
-import { getCertificatePdfBuffer } from "@/server/services/googleDriveStorageService.js";
-import { oauth2Client, drive } from "@/server/config/googleDrive.js";
 import { getStudentCertificate } from "@/server/services/certificateService.js";
 import {
     getStudentWorkshopFeedbackState,
@@ -33,7 +29,6 @@ import {
 } from "@/server/services/feedbackService.js";
 
 type AuthUser = { userId: number; email: string };
-const pendingGoogleDriveStates = new Map<string, number>();
 
 function auth(request: NextRequest) {
     const header = request.headers.get("authorization");
@@ -60,6 +55,49 @@ function json(data: unknown, status = 200) {
     return NextResponse.json(data, { status });
 }
 
+function certificateContentDisposition(
+    disposition: "attachment" | "inline",
+    studentName: string,
+    workshopName: string
+) {
+    const filename =
+        `${studentName}_${workshopName}`
+            .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+            .replace(/\s+/g, " ")
+            .trim()
+            .replace(/[. ]+$/g, "") || "certificate";
+    const fallbackFilename = filename.replace(/[^\x20-\x7e]/g, "_");
+    const encodedFilename = encodeURIComponent(filename).replace(
+        /[!'()*]/g,
+        (character) =>
+            `%${character.charCodeAt(0).toString(16).toUpperCase()}`
+    );
+
+    return `${disposition}; filename="${fallbackFilename}.pdf"; filename*=UTF-8''${encodedFilename}.pdf`;
+}
+
+function pdfResponseBody(pdfBuffer: Uint8Array): ArrayBuffer {
+    const body = new Uint8Array(pdfBuffer.byteLength);
+    body.set(pdfBuffer);
+    return body.buffer;
+}
+
+async function sendGeneratedCertificateEmails(certificateIds: number[]) {
+    if (process.env.NODE_ENV !== "production") {
+        return {
+            success: true,
+            totalEligible: certificateIds.length,
+            sent: 0,
+            failed: 0,
+            skipped: certificateIds.length,
+            results: [],
+            deferredOutsideProduction: true,
+        };
+    }
+
+    return sendCertificateEmailsForIds(certificateIds);
+}
+
 function errorResponse(error: unknown) {
     const message = error instanceof Error ? error.message : "Unexpected error";
     const statusMap: Record<string, number> = {
@@ -71,6 +109,7 @@ function errorResponse(error: unknown) {
         REGISTRATION_NOT_FOUND: 404,
         WORKSHOP_TIME_UNAVAILABLE: 400,
         WORKSHOP_NOT_COMPLETED: 403,
+        FEEDBACK_REQUIRED: 403,
         CERTIFICATE_RELEASE_NOT_ANNOUNCED: 403,
         CERTIFICATE_NOT_RELEASED: 403,
         CERTIFICATE_NOT_GENERATED: 404,
@@ -78,6 +117,9 @@ function errorResponse(error: unknown) {
         CERTIFICATE_EMAIL_NOT_SENT: 403,
         CERTIFICATE_NOT_FOUND: 404,
         INVALID_CERTIFICATE_ID: 400,
+        "This phone number is already registered. Please use another phone number.": 409,
+        ACCOUNT_EXISTS: 409,
+        EMAIL_NOT_VERIFIED: 409,
     };
     return json({ success: false, message }, statusMap[message] || 500);
 }
@@ -106,57 +148,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
             });
             if (!record) return json({ success: false, message: "User not found" }, 404);
             return json({ success: true, user: record });
-        }
-        if (key === "drive/auth") {
-            const state = crypto.randomBytes(32).toString("hex");
-            pendingGoogleDriveStates.set(state, Date.now());
-            const authorizationUrl = oauth2Client.generateAuthUrl({
-                access_type: "offline",
-                prompt: "consent",
-                scope: ["https://www.googleapis.com/auth/drive"],
-                state,
-            });
-            return NextResponse.redirect(authorizationUrl);
-        }
-        if (key === "drive/callback") {
-            const code = request.nextUrl.searchParams.get("code");
-            const state = request.nextUrl.searchParams.get("state");
-            const oauthError = request.nextUrl.searchParams.get("error");
-            if (oauthError) return new NextResponse("Google authorization was denied.", { status: 400 });
-            if (!state) return new NextResponse("Invalid or expired OAuth state.", { status: 400 });
-            const createdAt = pendingGoogleDriveStates.get(state);
-            if (!createdAt || Date.now() - createdAt > 10 * 60 * 1000) {
-                return new NextResponse("Invalid or expired OAuth state.", { status: 400 });
-            }
-            pendingGoogleDriveStates.delete(state);
-            if (!code) return new NextResponse("Authorization code is missing.", { status: 400 });
-            try {
-                const { tokens } = await oauth2Client.getToken(code);
-                if (!tokens.refresh_token) {
-                    return new NextResponse("Google did not return a refresh token. Revoke this app's access and authorize again.", { status: 400 });
-                }
-                oauth2Client.setCredentials(tokens);
-                return json({
-                    success: true,
-                    message: "Google Drive authorization successful. Copy the refresh token into the server environment.",
-                    refreshToken: tokens.refresh_token,
-                });
-            } catch {
-                return new NextResponse("Google Drive authorization failed.", { status: 500 });
-            }
-        }
-        if (key === "drive/test") {
-            const folderId = process.env.GOOGLE_DRIVE_FOLDER_ID;
-            if (!folderId) return json({ success: false, message: "GOOGLE_DRIVE_FOLDER_ID is missing." }, 400);
-            try {
-                const response = await drive.files.get({
-                    fileId: folderId,
-                    fields: "id,name,mimeType,trashed",
-                });
-                return json({ success: true, message: "Google Drive connection successful.", folder: response.data });
-            } catch {
-                return json({ success: false, message: "Unable to access the Google Drive folder." }, 500);
-            }
         }
         if (key === "workshops") {
             const workshops = await getAllWorkshops();
@@ -203,18 +194,16 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
         }
         if (/^certificates\/admin\/preview\/[^/]+$/.test(key)) {
             await admin(request);
-            const result = await streamCertificatePdfForAdmin(path[3]);
-            const certificate = await prisma.certificate.findUnique({
-                where: { certificateId: Number(path[3]) },
-                select: { certificateNumber: true, driveFileId: true, certificateFile: true },
-            });
-            if (!certificate?.driveFileId) return json({ success: false, message: "CERTIFICATE_FILE_NOT_FOUND" }, 404);
-            const buffer = await getCertificatePdfBuffer(certificate.driveFileId);
-            return new NextResponse(buffer, {
+            const result = await generateCertificatePdfForAdmin(path[3]);
+            return new NextResponse(pdfResponseBody(result.pdfBuffer), {
                 status: 200,
                 headers: {
                     "Content-Type": "application/pdf",
-                    "Content-Disposition": `inline; filename="${result.certificateNumber}.pdf"`,
+                    "Content-Disposition": certificateContentDisposition(
+                        "inline",
+                        result.studentName,
+                        result.workshopName
+                    ),
                     "Cache-Control": "private, no-store",
                 },
             });
@@ -226,12 +215,15 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
         if (/^certificates\/my\/[^/]+\/download$/.test(key)) {
             const user = auth(request);
             const result = await getStudentCertificateById(user.userId, path[2]);
-            const buffer = result.fileBuffer || await readFile(result.filePath);
-            return new NextResponse(buffer, {
+            return new NextResponse(pdfResponseBody(result.pdfBuffer), {
                 status: 200,
                 headers: {
                     "Content-Type": "application/pdf",
-                    "Content-Disposition": `attachment; filename="${result.certificate.certificateNumber}.pdf"`,
+                    "Content-Disposition": certificateContentDisposition(
+                        "attachment",
+                        result.studentName,
+                        result.workshopName
+                    ),
                     "Cache-Control": "private, no-store",
                 },
             });
@@ -239,12 +231,15 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
         if (/^certificates\/download\/[^/]+$/.test(key)) {
             const user = auth(request);
             const result = await getStudentCertificate(user.userId, path[2]);
-            const buffer = result.fileBuffer || await readFile(result.filePath);
-            return new NextResponse(buffer, {
+            return new NextResponse(pdfResponseBody(result.pdfBuffer), {
                 status: 200,
                 headers: {
                     "Content-Type": "application/pdf",
-                    "Content-Disposition": `attachment; filename="${result.certificate.certificateNumber}.pdf"`,
+                    "Content-Disposition": certificateContentDisposition(
+                        "attachment",
+                        result.studentName,
+                        result.workshopName
+                    ),
                     "Cache-Control": "private, no-store",
                 },
             });
@@ -313,9 +308,22 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
             return json({ success: true, message: `Approved ${result.approved} certificate(s); ${result.skipped} selected certificate(s) were missing or not eligible.`, ...result });
         }
         if (/^certificates\/admin\/generate\/[^/]+$/.test(key)) {
-            await admin(request);
-            const result = await generateCertificateForRegistration(path[3]);
-            return json({ success: true, message: result.alreadyGenerated ? "Certificate already exists" : "Certificate generated successfully", ...result });
+            const user = await admin(request);
+            const result = await generateCertificateForRegistration(
+                path[3],
+                user.userId
+            );
+            const emailDelivery = result.certificateId
+                ? await sendGeneratedCertificateEmails([result.certificateId])
+                : null;
+            return json({
+                success: true,
+                message: result.alreadyGenerated
+                    ? "Certificate already exists."
+                    : "Certificate generated and approved.",
+                emailDelivery,
+                ...result,
+            });
         }
         if (/^certificates\/admin\/send-email\/[^/]+$/.test(key)) {
             await admin(request);
@@ -348,16 +356,32 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ pat
             const user = await admin(request);
             const workshop = await updateWorkshop(path[1], data, user.userId);
             let certificateGeneration = null;
-            if (workshop.status === "COMPLETED" && workshop.statusChanged) {
-                try {
-                    certificateGeneration = await generateCertificatesForWorkshop(workshop.workshopId);
-                } catch (generationError) {
-                    certificateGeneration = {
-                        error: generationError instanceof Error ? generationError.message : "Certificate generation failed",
-                    };
+            let message = "Workshop updated successfully.";
+            if (workshop.status === "COMPLETED") {
+                const generation = await generateCertificatesForWorkshop(
+                    workshop.workshopId,
+                    user.userId
+                );
+                const emailDelivery = await sendGeneratedCertificateEmails(
+                    generation.certificateIds
+                );
+                certificateGeneration = { ...generation, emailDelivery };
+                if (generation.failed > 0) {
+                    message = `Workshop updated; certificate generation failed for ${generation.failed} registration(s).`;
+                } else if (generation.totalEligible === 0) {
+                    message = "Workshop marked completed. No registered students were eligible for certificates.";
+                } else if (emailDelivery.failed > 0) {
+                    message = `Workshop marked completed; ${generation.generated} certificate(s) generated, but ${emailDelivery.failed} email(s) failed.`;
+                } else if (
+                    "deferredOutsideProduction" in emailDelivery &&
+                    emailDelivery.deferredOutsideProduction
+                ) {
+                    message = `Workshop marked completed. ${generation.generated} certificate(s) generated and approved; automatic email delivery is disabled outside production.`;
+                } else {
+                    message = `Workshop marked completed. ${generation.generated} certificate(s) generated and approved; ${emailDelivery.sent} email(s) sent.`;
                 }
             }
-            return json({ success: true, message: "Workshop updated successfully.", workshop, certificateGeneration });
+            return json({ success: true, message, workshop, certificateGeneration });
         }
         if (/^feedback\/admin\/workshops\/[^/]+\/questions\/reorder$/.test(key)) {
             const user = await admin(request);

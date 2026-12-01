@@ -29,12 +29,6 @@ export function PortalNavbar({ isDashboard = false }) {
               >
                 Workshops
               </Link>
-              <Link
-                to="/certificates"
-                className={`portal-nav-item ${pathname === "/certificates" ? "active" : ""}`}
-              >
-                Certificates
-              </Link>
               <div className="portal-badge">
                 <CheckCircleIcon size={14} />
                 <span>Student Dashboard</span>

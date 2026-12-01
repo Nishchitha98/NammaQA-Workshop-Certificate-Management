@@ -3,6 +3,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useLocation,
 } from "react-router-dom";
 
 import Register from "./pages/Register";
@@ -16,15 +17,25 @@ import AdminStudents from "./pages/AdminStudents";
 import AdminRegistrations from "./pages/AdminRegistrations";
 import AdminFeedback from "./pages/AdminFeedback";
 import AdminCertificates from "./pages/AdminCertificates";
-import StudentCertificates from "./pages/StudentCertificates";
 
 import AdminProtectedRoute from "./components/AdminProtectedRoute";
 import AdminLayout from "./components/AdminLayout";
 
 function ProtectedRoute({ children }) {
   const token = localStorage.getItem("token");
+  const location = useLocation();
 
-  return token ? children : <Navigate to="/" replace />;
+  return token ? (
+    children
+  ) : (
+    <Navigate
+      to="/"
+      replace
+      state={{
+        from: `${location.pathname}${location.search}${location.hash}`,
+      }}
+    />
+  );
 }
 
 function App() {
@@ -48,15 +59,6 @@ function App() {
           element={
             <ProtectedRoute>
               <WorkshopDetails />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/certificates"
-          element={
-            <ProtectedRoute>
-              <StudentCertificates />
             </ProtectedRoute>
           }
         />

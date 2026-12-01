@@ -86,8 +86,6 @@ export const registerUser = async ({
             : "OTP email could not be sent. Please request a new OTP.",
     };
 };
-
-
 export const verifyUserOTP = async ({ email, otp }) => {
     if (!email || !otp) {
         throw new Error("Email and OTP are required");
@@ -236,20 +234,42 @@ export const completeRegistration = async ({
         throw new Error("Please verify your email with OTP before registering");
     }
 
+    const normalizedPhone = phone?.trim() || null;
+    if (normalizedPhone) {
+        const existingPhoneUser = await prisma.user.findUnique({
+            where: { phone: normalizedPhone },
+            select: { userId: true },
+        });
+        if (existingPhoneUser && existingPhoneUser.userId !== user.userId) {
+            throw new Error("This phone number is already registered. Please use another phone number.");
+        }
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
-    await prisma.user.update({
-        where: { userId: user.userId },
-        data: {
-            fullName: fullName.trim(),
-            phone: phone?.trim() || null,
-            password: hashedPassword,
-            collegeName: collegeName.trim(),
-            department: department.trim(),
-            currentSemester: semester,
-            isEmailVerified: true,
-            emailVerifiedAt: new Date(),
-        },
-    });
+    try {
+        await prisma.user.update({
+            where: { userId: user.userId },
+            data: {
+                fullName: fullName.trim(),
+                phone: normalizedPhone,
+                password: hashedPassword,
+                collegeName: collegeName.trim(),
+                department: department.trim(),
+                currentSemester: semester,
+                isEmailVerified: true,
+                emailVerifiedAt: new Date(),
+            },
+        });
+    } catch (error) {
+        const target = error?.meta?.target;
+        if (
+            error?.code === "P2002" &&
+            String(target || "").toLowerCase().includes("phone")
+        ) {
+            throw new Error("This phone number is already registered. Please use another phone number.");
+        }
+        throw error;
+    }
 
     const authToken = jwt.sign(
         { userId: user.userId, email: normalizedEmail },
@@ -373,4 +393,3 @@ export const loginUser = async ({ email, password }) => {
         },
     };
 };
-

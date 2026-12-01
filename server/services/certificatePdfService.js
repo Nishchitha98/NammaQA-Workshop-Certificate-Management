@@ -1,5 +1,4 @@
 import puppeteer from "puppeteer";
-import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,19 +8,23 @@ const templatePath = path.resolve(__dirname, "../../templates/certificate-templa
 
 /**
  * Generates a personalized A4-landscape workshop certificate PDF.
- * This is a standalone template renderer; it does not access Prisma,
- * Google Drive, email, or modify database records.
+ * Generates the PDF in memory without persisting it.
  *
- * @param {{ studentName: string, workshopName: string, workshopDate: string|Date, outputPath: string }} options
- * @returns {Promise<string>} Absolute path to the generated PDF.
+ * @param {{ studentName: string, workshopName: string, workshopDate: string|Date }} options
+ * @returns {Promise<Buffer>} The generated PDF bytes.
  */
 export async function generateCertificatePdf({
     studentName,
     workshopName,
     workshopDate,
-    outputPath,
+    certificateNumber,
 }) {
-    for (const [key, value] of Object.entries({ studentName, workshopName, workshopDate, outputPath })) {
+    for (const [key, value] of Object.entries({
+        studentName,
+        workshopName,
+        workshopDate,
+        certificateNumber,
+    })) {
         if (value === undefined || value === null || String(value).trim() === "") {
             throw new Error(`${key} is required to generate the certificate.`);
         }
@@ -41,9 +44,11 @@ export async function generateCertificatePdf({
         await page.setViewport({ width: 1404, height: 993, deviceScaleFactor: 1 });
         await page.goto(`file://${templatePath}`, { waitUntil: "networkidle0" });
 
-        await page.evaluate(({ studentName, workshopName, workshopDate }) => {
+        await page.evaluate(({ studentName, workshopName, workshopDate, certificateNumber }) => {
             // textContent prevents user-provided values from being interpreted as HTML.
             document.querySelector("#studentName").textContent = studentName;
+            document.querySelector("#certificateNumber").textContent =
+                `Certificate No. ${certificateNumber}`;
             const details = document.querySelector("#completionText");
             details.replaceChildren(
                 "has successfully completed the ",
@@ -52,10 +57,14 @@ export async function generateCertificatePdf({
                 Object.assign(document.createElement("strong"), { textContent: workshopDate }),
                 ". We commend your commitment and hard work."
             );
-        }, { studentName: String(studentName).trim(), workshopName: String(workshopName).trim(), workshopDate: safeDate });
+        }, {
+            studentName: String(studentName).trim(),
+            workshopName: String(workshopName).trim(),
+            workshopDate: safeDate,
+            certificateNumber: String(certificateNumber).trim(),
+        });
 
-        await page.pdf({
-            path: outputPath,
+        const pdfBytes = await page.pdf({
             width: "297mm",
             height: "210mm",
             printBackground: true,
@@ -63,8 +72,7 @@ export async function generateCertificatePdf({
             margin: { top: 0, right: 0, bottom: 0, left: 0 },
         });
 
-        await fs.access(outputPath);
-        return path.resolve(outputPath);
+        return Buffer.from(pdfBytes);
     } finally {
         await browser.close();
     }

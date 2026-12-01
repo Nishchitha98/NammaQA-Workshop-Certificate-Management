@@ -10,7 +10,12 @@ import {
   CloseIcon,
   SparklesIcon,
   CalendarIcon,
+  ArrowRightIcon,
 } from "../components/Icons";
+
+const WHATSAPP_CHANNEL_URL =
+  "https://www.whatsapp.com/channel/0029VaBY9Vl6GcGDnAzEQY1N";
+const MEETUPS_URL = "https://nammaqa.com/meetups";
 
 function Workshops() {
   const [workshops, setWorkshops] = useState([]);
@@ -207,6 +212,35 @@ function Workshops() {
             </div>
           )
         )}
+
+        <section className="workshop-notify-section">
+          <div className="workshop-notify-content">
+            <h2>Want to get notified?</h2>
+            <p>
+              Workshop seats go fast. Join our WhatsApp channel to hear the
+              moment a new one drops.
+            </p>
+            <div className="workshop-notify-actions">
+              <a
+                className="workshop-notify-primary"
+                href={WHATSAPP_CHANNEL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Join WhatsApp Channel
+                <ArrowRightIcon size={16} />
+              </a>
+              <a
+                className="workshop-notify-secondary"
+                href={MEETUPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                See Meetups Too
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
       <PortalFooter />

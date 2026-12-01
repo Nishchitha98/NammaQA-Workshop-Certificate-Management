@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import RegistrationForm from "../components/RegistrationForm";
 import { PortalNavbar, PortalFooter } from "../components/PortalChrome";
 
 function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = location.state?.from || "/workshops";
   const [checkingSession, setCheckingSession] = useState(() =>
     Boolean(localStorage.getItem("token"))
   );
@@ -13,7 +15,6 @@ function Register() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) {
-      setCheckingSession(false);
       return;
     }
 
@@ -23,23 +24,23 @@ function Register() {
       .then((res) => {
         if (!active) return;
         const role = res.data?.user?.role;
-        if (role === "STUDENT") {
-          navigate("/workshops", { replace: true });
-        } else if (role === "ADMIN") {
+        if (role === "ADMIN") {
           navigate("/admin/dashboard", { replace: true });
         } else {
-          setCheckingSession(false);
+          navigate(redirectTo, { replace: true });
         }
       })
       .catch(() => {
-        localStorage.removeItem("token");
-        if (active) setCheckingSession(false);
+        if (active) {
+          localStorage.removeItem("token");
+          setCheckingSession(false);
+        }
       });
 
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   if (checkingSession) {
     return (
@@ -94,7 +95,7 @@ function Register() {
           {/* Right Column: Registration Card */}
           <div className="register-card-col">
             <div className="auth-card">
-              <RegistrationForm />
+              <RegistrationForm redirectTo={redirectTo} />
             </div>
           </div>
         </div>

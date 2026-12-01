@@ -115,6 +115,18 @@
       font-weight: 700;
       color: #1a1a1a;
     }
+
+    .certificate-number {
+      position: absolute;
+      top: 145mm;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: "CertSerif", Georgia, "Times New Roman", serif;
+      font-size: 3mm;
+      color: #555;
+      letter-spacing: 0.03em;
+    }
   </style>
 </head>
 
@@ -128,6 +140,7 @@
       conducted on <strong>{{workshopDate}}</strong>.
       We commend your commitment and hard work.
     </div>
+    <div class="certificate-number" id="certificateNumber">Certificate No. {{certificateNumber}}</div>
   </main>
 </body>
 

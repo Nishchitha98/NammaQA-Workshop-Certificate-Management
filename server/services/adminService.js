@@ -127,8 +127,19 @@ export const getAdminStudents = async () => {
     });
 };
 
-export const getAdminRegistrations = async () => {
+export const getAdminRegistrations = async (certificateIds) => {
+    const where = certificateIds?.length
+        ? {
+            certificate: {
+                is: {
+                    certificateId: { in: certificateIds },
+                },
+            },
+        }
+        : undefined;
+
     return await prisma.registration.findMany({
+        ...(where ? { where } : {}),
         include: {
             user: {
                 select: {
@@ -152,7 +163,13 @@ export const getAdminRegistrations = async () => {
                 select: {
                     certificateId: true,
                     certificateNumber: true,
+                    generationStatus: true,
+                    approvalStatus: true,
                     emailStatus: true,
+                    emailAttempts: true,
+                    emailError: true,
+                    emailMessageId: true,
+                    emailLastAttemptAt: true,
                     generatedAt: true,
                     emailedAt: true,
                 },

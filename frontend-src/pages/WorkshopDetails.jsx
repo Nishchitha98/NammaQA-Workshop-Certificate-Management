@@ -20,7 +20,10 @@ import {
   CloseIcon,
   Spinner,
   ArrowRightIcon,
+  DownloadIcon,
+  EyeIcon,
 } from "../components/Icons";
+import { getCertificateFilename } from "../utils/certificateFilename";
 
 function parseDescriptionContent(description) {
   if (!description) {
@@ -57,14 +60,33 @@ function WorkshopDetails() {
 
   const [workshop, setWorkshop] = useState(null);
   const [registration, setRegistration] = useState(null);
+  const [feedbackState, setFeedbackState] = useState(null);
   const [loading, setLoading] = useState(true);
   const [registering, setRegistering] = useState(false);
+  const [downloadingCertificateId, setDownloadingCertificateId] = useState(null);
+  const [viewingCertificateId, setViewingCertificateId] = useState(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+
+  const redirectToSignIn = () => {
+    localStorage.removeItem("token");
+    navigate("/", {
+      replace: true,
+      state: {
+        from: `${window.location.pathname}${window.location.search}${window.location.hash}`,
+      },
+    });
+  };
 
   useEffect(() => {
     fetchDetails();
   }, [workshopId]);
+
+  useEffect(() => {
+    if (!loading && workshop && window.location.hash === "#feedback") {
+      document.getElementById("feedback")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [loading, workshop]);
 
   const fetchDetails = async () => {
     try {
@@ -89,8 +111,7 @@ function WorkshopDetails() {
       console.error("Workshop details error:", err);
 
       if (err.response?.status === 401) {
-        localStorage.removeItem("token");
-        navigate("/");
+        redirectToSignIn();
         return;
       }
 
@@ -124,8 +145,7 @@ function WorkshopDetails() {
       console.error("Registration error:", err);
 
       if (err.response?.status === 401) {
-        localStorage.removeItem("token");
-        navigate("/");
+        redirectToSignIn();
         return;
       }
 
@@ -138,13 +158,14 @@ function WorkshopDetails() {
     }
   };
 
-  const handleDownloadCertificate = async (registrationId) => {
+  const handleDownloadCertificate = async (certificateId) => {
     try {
       setError("");
       setMessage("");
+      setDownloadingCertificateId(certificateId);
 
       const response = await api.get(
-        `/certificates/download/${registrationId}`,
+        `/certificates/my/${certificateId}/download`,
         {
           responseType: "blob",
         }
@@ -153,23 +174,49 @@ function WorkshopDetails() {
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `certificate_${registrationId}.pdf`);
+      link.setAttribute("download", getCertificateFilename(response.headers));
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.URL.revokeObjectURL(url);
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
 
       setMessage("Certificate downloaded successfully!");
     } catch (err) {
       console.error("Certificate download error:", err);
 
       if (err.response?.status === 401) {
-        localStorage.removeItem("token");
-        navigate("/");
+        redirectToSignIn();
         return;
       }
 
       setError("Certificate could not be downloaded. Please try again.");
+    } finally {
+      setDownloadingCertificateId(null);
+    }
+  };
+
+  const handleViewCertificate = async (certificateId) => {
+    try {
+      setError("");
+      setViewingCertificateId(certificateId);
+      const response = await api.get(
+        `/certificates/my/${certificateId}/download`,
+        { responseType: "blob" }
+      );
+      const url = window.URL.createObjectURL(
+        new Blob([response.data], { type: "application/pdf" })
+      );
+      window.open(url, "_blank", "noopener,noreferrer");
+      window.setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      console.error("Certificate preview error:", err);
+      if (err.response?.status === 401) {
+        redirectToSignIn();
+        return;
+      }
+      setError("Certificate could not be opened. Please try again.");
+    } finally {
+      setViewingCertificateId(null);
     }
   };
 
@@ -351,8 +398,6 @@ function WorkshopDetails() {
 
                   <WorkshopCountdown
                     workshop={workshop}
-                    registration={registration}
-                    onDownloadCertificate={handleDownloadCertificate}
                   />
                 </div>
               ) : (
@@ -380,10 +425,80 @@ function WorkshopDetails() {
             </section>
 
             {/* Student Workshop Feedback Section */}
-            <WorkshopFeedbackSection
-              workshopId={workshop.workshopId}
-              isRegistered={isRegistered}
-            />
+            <div id="feedback">
+              <WorkshopFeedbackSection
+                workshopId={workshop.workshopId}
+                isRegistered={isRegistered}
+                onStateChange={setFeedbackState}
+              />
+
+              {feedbackState?.alreadySubmitted && isRegistered && (
+                <section
+                  className="feedback-section-card"
+                  aria-label="Certificate Availability"
+                >
+                  <div className="feedback-section-header">
+                    <h2 className="feedback-section-title">
+                      Certificate availability
+                    </h2>
+                    <p className="feedback-section-subtitle">
+                      Your feedback has been submitted. View or download your
+                      available workshop certificate here.
+                    </p>
+                  </div>
+
+                  {registration.certificate ? (
+                    <div className="student-certificate-card-actions">
+                      <button
+                        type="button"
+                        className="student-certificate-view"
+                        onClick={() =>
+                          handleViewCertificate(
+                            registration.certificate.certificateId
+                          )
+                        }
+                        disabled={
+                          viewingCertificateId ===
+                          registration.certificate.certificateId
+                        }
+                      >
+                        <EyeIcon size={16} />
+                        {viewingCertificateId ===
+                        registration.certificate.certificateId
+                          ? "Opening..."
+                          : "View Certificate"}
+                      </button>
+                      <button
+                        type="button"
+                        className="student-certificate-download"
+                        onClick={() =>
+                          handleDownloadCertificate(
+                            registration.certificate.certificateId
+                          )
+                        }
+                        disabled={
+                          downloadingCertificateId ===
+                          registration.certificate.certificateId
+                        }
+                      >
+                        <DownloadIcon size={16} />
+                        {downloadingCertificateId ===
+                        registration.certificate.certificateId
+                          ? "Preparing download..."
+                          : "Download Certificate"}
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="feedback-section-subtitle" role="status">
+                      {registration.certificateReviewStatus ===
+                      "PENDING_APPROVAL"
+                        ? "Your certificate is being reviewed and will appear here after approval."
+                        : "Your certificate will appear here when it is available."}
+                    </p>
+                  )}
+                </section>
+              )}
+            </div>
           </div>
         )}
       </main>

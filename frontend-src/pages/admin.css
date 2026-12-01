@@ -42,7 +42,7 @@
     margin: 0;
     font-size: 28px;
     color: var(--navy-primary, #0F1246);
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .admin-login-subtitle {
@@ -189,7 +189,7 @@
 .admin-page-heading h1 {
     margin: 4px 0;
     font-size: 28px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--navy-primary, #0F1246);
 }
 
@@ -254,7 +254,7 @@
 .admin-stat-card h2 {
     color: var(--navy-primary, #0F1246);
     font-size: 30px;
-    font-weight: 800;
+    font-weight: 700;
     margin: 14px 0 4px;
 }
 
@@ -839,7 +839,7 @@
     color: var(--navy-primary, #0F1246);
     margin: 0;
     font-size: 20px;
-    font-weight: 800;
+    font-weight: 700;
 }
 
 .admin-modal-header p {

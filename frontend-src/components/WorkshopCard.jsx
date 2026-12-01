@@ -137,6 +137,42 @@ export function WorkshopCountdown({
   const workshopStart = getIstTimestamp(workshop.workshopDate, workshop.startTime);
   const workshopEnd = getIstTimestamp(workshop.workshopDate, workshop.endTime);
 
+  if (
+    workshop.status === "COMPLETED" &&
+    registration?.certificate?.generationStatus === "GENERATED" &&
+    registration?.certificate?.approvalStatus === "APPROVED"
+  ) {
+    return (
+      <div className="workshop-countdown">
+        <strong>Certificate is ready!</strong>
+        <button
+          type="button"
+          className="card-action-btn register"
+          onClick={() =>
+            onDownloadCertificate(registration.certificate.certificateId)
+          }
+        >
+          Download Certificate
+        </button>
+      </div>
+    );
+  }
+
+  if (
+    workshop.status === "COMPLETED" &&
+    registration?.certificateReviewStatus === "PENDING_APPROVAL"
+  ) {
+    return (
+      <div className="workshop-countdown">
+        <strong>Certificate pending approval</strong>
+        <div>
+          Your certificate is being reviewed by the administrator. It will be
+          available after approval.
+        </div>
+      </div>
+    );
+  }
+
   if (workshopStart === null || workshopEnd === null) {
     return (
       <div className="workshop-countdown">
@@ -161,36 +197,6 @@ export function WorkshopCountdown({
     return (
       <div className="workshop-countdown">
         <strong>Workshop in Progress</strong>
-      </div>
-    );
-  }
-
-  if (
-    registration?.certificate?.generationStatus === "GENERATED" &&
-    registration?.certificate?.approvalStatus === "APPROVED"
-  ) {
-    return (
-      <div className="workshop-countdown">
-        <strong>Certificate is ready!</strong>
-        <button
-          type="button"
-          className="card-action-btn register"
-          onClick={() => onDownloadCertificate(registration.registrationId)}
-        >
-          Download Certificate
-        </button>
-      </div>
-    );
-  }
-
-  if (registration?.certificateReviewStatus === "PENDING_APPROVAL") {
-    return (
-      <div className="workshop-countdown">
-        <strong>Certificate pending approval</strong>
-        <div>
-          Your certificate is being reviewed by the administrator. It will be
-          available after approval.
-        </div>
       </div>
     );
   }

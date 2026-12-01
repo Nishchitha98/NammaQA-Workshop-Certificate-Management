@@ -19,8 +19,8 @@ import {
   ArrowRightIcon,
 } from "./Icons";
 
-function RegistrationForm() {
-  const [formData, setFormData] = useState({
+function RegistrationForm({ redirectTo = "/workshops" }) {
+  const [formData, setFormData] = useState(() => ({
     fullName: "",
     email: "",
     phone: "",
@@ -29,9 +29,11 @@ function RegistrationForm() {
     currentSemester: "",
     password: "",
     confirmPassword: "",
-  });
+  }));
 
   const [showPassword, setShowPassword] = useState(false);
+  const [isLogin, setIsLogin] = useState(false);
+  const [loginSubmitting, setLoginSubmitting] = useState(false);
 
   // Inline OTP states
   const [otpSent, setOtpSent] = useState(false);
@@ -161,7 +163,7 @@ function RegistrationForm() {
       };
 
       try {
-        const response = await api.post("/auth/register", payload);
+        await api.post("/auth/register", payload);
         setOtpSent(true);
         setOtpMessage("OTP sent to your email.");
       } catch (regErr) {
@@ -181,8 +183,9 @@ function RegistrationForm() {
           regErr.response?.status === 409 &&
           /already exists|ACCOUNT_EXISTS/i.test(message)
         ) {
-          setOtpMessage("");
-          setOtpError("This email is already registered.");
+          setIsLogin(true);
+          setOtpError("");
+          setFormError("This email is already registered. Sign in to continue.");
           return;
         }
 
@@ -236,7 +239,7 @@ function RegistrationForm() {
       setOtpError("");
       setOtpMessage("");
 
-      const response = await api.post("/auth/resend-otp", {
+      await api.post("/auth/resend-otp", {
         email: formData.email.trim(),
       });
 
@@ -299,11 +302,12 @@ function RegistrationForm() {
 
       const token = response.data?.token;
       if (!token) {
-        setFormError("Registration completed, but authentication failed. Please log in.");
+        setFormError("Registration completed, but authentication failed.");
         return;
       }
+
       localStorage.setItem("token", token);
-      navigate("/workshops");
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setFormError(
         err.response?.data?.message ||
@@ -311,6 +315,126 @@ function RegistrationForm() {
       );
     }
   };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setFormError("");
+
+    try {
+      setLoginSubmitting(true);
+      const response = await api.post("/auth/login", {
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+      const token = response.data?.token;
+      if (!token) {
+        setFormError("Sign in succeeded, but authentication failed.");
+        return;
+      }
+
+      localStorage.setItem("token", token);
+      navigate(
+        response.data?.user?.role === "ADMIN"
+          ? "/admin/dashboard"
+          : redirectTo,
+        { replace: true }
+      );
+    } catch (err) {
+      setFormError(
+        err.response?.data?.message || "Unable to sign in. Please try again."
+      );
+    } finally {
+      setLoginSubmitting(false);
+    }
+  };
+
+  if (isLogin) {
+    return (
+      <form onSubmit={handleLogin} className="fade-in">
+        <div className="auth-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to continue to your workshops.</p>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="login-email" className="form-label">
+            Email Address
+          </label>
+          <div className="input-wrapper">
+            <span className="input-icon-left">
+              <MailIcon size={18} />
+            </span>
+            <input
+              id="login-email"
+              type="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="student@college.edu"
+              className="form-input"
+              required
+              autoComplete="email"
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="login-password" className="form-label">
+            Password
+          </label>
+          <div className="input-wrapper">
+            <span className="input-icon-left">
+              <LockIcon size={18} />
+            </span>
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              className="form-input"
+              required
+              autoComplete="current-password"
+            />
+          </div>
+        </div>
+
+        {formError && (
+          <div className="alert-box error" role="alert">
+            <span className="alert-icon">
+              <AlertCircleIcon size={18} />
+            </span>
+            <span>{formError}</span>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={loginSubmitting}
+        >
+          {loginSubmitting ? (
+            <>
+              <Spinner size={18} />
+              <span>Signing in...</span>
+            </>
+          ) : (
+            <>
+              <span>Sign In</span>
+              <ArrowRightIcon size={16} />
+            </>
+          )}
+        </button>
+
+        <p className="auth-mode-switch">
+          New here?{" "}
+          <button type="button" onClick={() => setIsLogin(false)}>
+            Create an account
+          </button>
+        </p>
+      </form>
+    );
+  }
 
   const isEmailEntered = formData.email.trim().length > 0;
 
@@ -674,6 +798,13 @@ function RegistrationForm() {
         <span>Register</span>
         <ArrowRightIcon size={16} />
       </button>
+
+      <p className="auth-mode-switch">
+        Already registered?{" "}
+        <button type="button" onClick={() => setIsLogin(true)}>
+          Sign in
+        </button>
+      </p>
     </form>
   );
 }

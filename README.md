@@ -29,6 +29,19 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Email configuration
+
+OTP and certificate emails are sent through the shared Bowizzy mail API. Set
+`EMAIL_FROM` to the sender address configured by that service and set
+`APP_BASE_URL` to the application URL. Locally, use
+`EMAIL_FROM=hello@nammaqa.com` and `APP_BASE_URL=http://localhost:3000`.
+`MAIL_API_URL` defaults to `https://bowizzy-mail.vercel.app/api/sendMail`.
+
+For Vercel, add `EMAIL_FROM=hello@nammaqa.com` and
+`APP_BASE_URL=https://<your-production-domain>` in Project Settings >
+Environment Variables. The deployment URL is used as a fallback for
+`APP_BASE_URL` when Vercel provides it.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

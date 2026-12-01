@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { PortalFooter, PortalNavbar } from "../components/PortalChrome";
 import { AlertCircleIcon, DownloadIcon, EyeIcon, RefreshCwIcon } from "../components/Icons";
+import { getCertificateFilename } from "../utils/certificateFilename";
 import "./certificates.css";
 
 function formatDate(value) {
@@ -92,11 +93,11 @@ function StudentCertificates() {
             );
             const link = document.createElement("a");
             link.href = url;
-            link.download = `${certificate.certificateNumber}.pdf`;
+            link.download = getCertificateFilename(response.headers);
             document.body.appendChild(link);
             link.click();
             link.remove();
-            URL.revokeObjectURL(url);
+            window.setTimeout(() => URL.revokeObjectURL(url), 60000);
         } catch (requestError) {
             console.error("Student certificate download error:", requestError);
             let message = "Unable to download this certificate. Please try again.";
@@ -106,10 +107,6 @@ function StudentCertificates() {
                 try {
                     const errorBody = JSON.parse(await responseData.text());
                     const messages = {
-                        CERTIFICATE_FILE_NOT_FOUND:
-                            "The emailed certificate file could not be retrieved. Please contact an administrator.",
-                        CERTIFICATE_EMAIL_NOT_SENT:
-                            "The certificate is available to download after it has been sent to your email.",
                         CERTIFICATE_NOT_FOUND: "Certificate not found.",
                     };
                     message = messages[errorBody.message] || errorBody.message || message;
@@ -212,47 +209,32 @@ function StudentCertificates() {
                                         <h2>{certificate.workshopName}</h2>
                                     </div>
                                     <div className="student-certificate-card-actions">
-                                        <span className="certificate-badge approved">Approved</span>
-                                        {certificate.emailStatus === "SENT" && (
-                                            <>
-                                                <button
-                                                    type="button"
-                                                    className="student-certificate-view"
-                                                    onClick={() => viewCertificate(certificate)}
-                                                    disabled={viewingId === certificate.certificateId}
-                                                >
-                                                    <EyeIcon size={16} />
-                                                    {viewingId === certificate.certificateId ? "Opening..." : "View Certificate"}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    className="student-certificate-download"
-                                                    onClick={() => downloadCertificate(certificate)}
-                                                    disabled={downloadingId === certificate.certificateId}
-                                                >
-                                                    {downloadingId === certificate.certificateId ? (
-                                                        "Preparing download..."
-                                                    ) : (
-                                                        <>
-                                                            <DownloadIcon size={16} />
-                                                            Download Certificate
-                                                        </>
-                                                    )}
-                                                </button>
-                                            </>
-                                        )}
+                                        <button
+                                            type="button"
+                                            className="student-certificate-view"
+                                            onClick={() => viewCertificate(certificate)}
+                                            disabled={viewingId === certificate.certificateId}
+                                        >
+                                            <EyeIcon size={16} />
+                                            {viewingId === certificate.certificateId ? "Opening..." : "View Certificate"}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="student-certificate-download"
+                                            onClick={() => downloadCertificate(certificate)}
+                                            disabled={downloadingId === certificate.certificateId}
+                                        >
+                                            {downloadingId === certificate.certificateId ? (
+                                                "Preparing download..."
+                                            ) : (
+                                                <>
+                                                    <DownloadIcon size={16} />
+                                                    Download Certificate
+                                                </>
+                                            )}
+                                        </button>
                                     </div>
                                 </div>
-                                <div className="student-certificate-meta">
-                                    <div><span>Certificate number</span><strong>{certificate.certificateNumber}</strong></div>
-                                    <div><span>Generated date</span><strong>{formatDate(certificate.generatedAt)}</strong></div>
-                                    <div><span>Approval status</span><strong>Approved</strong></div>
-                                </div>
-                                {certificate.emailStatus !== "SENT" && (
-                                    <p className="student-certificate-availability-message" role="status">
-                                        Your certificate will be available to download after it has been sent to your email.
-                                    </p>
-                                )}
                             </article>
                         ))}
                     </div>

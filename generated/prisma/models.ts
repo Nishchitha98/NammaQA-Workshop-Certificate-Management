@@ -8,13 +8,13 @@
  *
  * 🟢 You can import this file directly.
  */
-export type * from './models/User.ts'
-export type * from './models/EmailOTP.ts'
-export type * from './models/Workshop.ts'
-export type * from './models/Registration.ts'
-export type * from './models/Certificate.ts'
-export type * from './models/FeedbackQuestion.ts'
-export type * from './models/FeedbackSubmission.ts'
-export type * from './models/Feedback.ts'
-export type * from './models/AdminAuditLog.ts'
-export type * from './commonInputTypes.ts'
+export type * from './models/User'
+export type * from './models/EmailOTP'
+export type * from './models/Workshop'
+export type * from './models/Registration'
+export type * from './models/Certificate'
+export type * from './models/FeedbackQuestion'
+export type * from './models/FeedbackSubmission'
+export type * from './models/Feedback'
+export type * from './models/AdminAuditLog'
+export type * from './commonInputTypes'

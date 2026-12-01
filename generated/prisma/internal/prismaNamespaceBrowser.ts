@@ -17,8 +17,8 @@
 
 import * as runtime from "@prisma/client/runtime/index-browser"
 
-export type * from '../models.ts'
-export type * from './prismaNamespace.ts'
+export type * from '../models'
+export type * from './prismaNamespace'
 
 export const Decimal = runtime.Decimal
 
@@ -142,9 +142,6 @@ export const CertificateScalarFieldEnum = {
   certificateId: 'certificateId',
   registrationId: 'registrationId',
   certificateNumber: 'certificateNumber',
-  certificateFile: 'certificateFile',
-  certificateLink: 'certificateLink',
-  driveFileId: 'driveFileId',
   generationStatus: 'generationStatus',
   approvalStatus: 'approvalStatus',
   approvedAt: 'approvedAt',
@@ -261,9 +258,6 @@ export type WorkshopOrderByRelevanceFieldEnum = (typeof WorkshopOrderByRelevance
 
 export const CertificateOrderByRelevanceFieldEnum = {
   certificateNumber: 'certificateNumber',
-  certificateFile: 'certificateFile',
-  certificateLink: 'certificateLink',
-  driveFileId: 'driveFileId',
   generationStatus: 'generationStatus',
   approvalStatus: 'approvalStatus',
   emailStatus: 'emailStatus',
