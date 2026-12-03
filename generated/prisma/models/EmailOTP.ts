@@ -252,7 +252,6 @@ export type EmailOTPOrderByWithRelationInput = {
   isUsed?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.EmailOTPOrderByRelevanceInput
 }
 
 export type EmailOTPWhereUniqueInput = Prisma.AtLeast<{
@@ -371,12 +370,6 @@ export type EmailOTPListRelationFilter = {
 
 export type EmailOTPOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type EmailOTPOrderByRelevanceInput = {
-  fields: Prisma.EmailOTPOrderByRelevanceFieldEnum | Prisma.EmailOTPOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type EmailOTPCountOrderByAggregateInput = {
@@ -567,7 +560,27 @@ export type EmailOTPSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["emailOTP"]>
 
+export type EmailOTPSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  otpId?: boolean
+  userId?: boolean
+  otpHash?: boolean
+  expiresAt?: boolean
+  attempts?: boolean
+  isUsed?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["emailOTP"]>
 
+export type EmailOTPSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  otpId?: boolean
+  userId?: boolean
+  otpHash?: boolean
+  expiresAt?: boolean
+  attempts?: boolean
+  isUsed?: boolean
+  createdAt?: boolean
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["emailOTP"]>
 
 export type EmailOTPSelectScalar = {
   otpId?: boolean
@@ -581,6 +594,12 @@ export type EmailOTPSelectScalar = {
 
 export type EmailOTPOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"otpId" | "userId" | "otpHash" | "expiresAt" | "attempts" | "isUsed" | "createdAt", ExtArgs["result"]["emailOTP"]>
 export type EmailOTPInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type EmailOTPIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type EmailOTPIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -715,6 +734,30 @@ export interface EmailOTPDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends EmailOTPCreateManyArgs>(args?: Prisma.SelectSubset<T, EmailOTPCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many EmailOTPS and returns the data saved in the database.
+   * @param {EmailOTPCreateManyAndReturnArgs} args - Arguments to create many EmailOTPS.
+   * @example
+   * // Create many EmailOTPS
+   * const emailOTP = await prisma.emailOTP.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many EmailOTPS and only return the `otpId`
+   * const emailOTPWithOtpIdOnly = await prisma.emailOTP.createManyAndReturn({
+   *   select: { otpId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends EmailOTPCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, EmailOTPCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailOTPPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a EmailOTP.
    * @param {EmailOTPDeleteArgs} args - Arguments to delete one EmailOTP.
    * @example
@@ -777,6 +820,36 @@ export interface EmailOTPDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends EmailOTPUpdateManyArgs>(args: Prisma.SelectSubset<T, EmailOTPUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more EmailOTPS and returns the data updated in the database.
+   * @param {EmailOTPUpdateManyAndReturnArgs} args - Arguments to update many EmailOTPS.
+   * @example
+   * // Update many EmailOTPS
+   * const emailOTP = await prisma.emailOTP.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more EmailOTPS and only return the `otpId`
+   * const emailOTPWithOtpIdOnly = await prisma.emailOTP.updateManyAndReturn({
+   *   select: { otpId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends EmailOTPUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, EmailOTPUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailOTPPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one EmailOTP.
@@ -1212,6 +1285,29 @@ export type EmailOTPCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * EmailOTP createManyAndReturn
+ */
+export type EmailOTPCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailOTP
+   */
+  select?: Prisma.EmailOTPSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailOTP
+   */
+  omit?: Prisma.EmailOTPOmit<ExtArgs> | null
+  /**
+   * The data used to create many EmailOTPS.
+   */
+  data: Prisma.EmailOTPCreateManyInput | Prisma.EmailOTPCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailOTPIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * EmailOTP update
  */
 export type EmailOTPUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1253,6 +1349,36 @@ export type EmailOTPUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many EmailOTPS to update.
    */
   limit?: number
+}
+
+/**
+ * EmailOTP updateManyAndReturn
+ */
+export type EmailOTPUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EmailOTP
+   */
+  select?: Prisma.EmailOTPSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the EmailOTP
+   */
+  omit?: Prisma.EmailOTPOmit<ExtArgs> | null
+  /**
+   * The data used to update EmailOTPS.
+   */
+  data: Prisma.XOR<Prisma.EmailOTPUpdateManyMutationInput, Prisma.EmailOTPUncheckedUpdateManyInput>
+  /**
+   * Filter which EmailOTPS to update
+   */
+  where?: Prisma.EmailOTPWhereInput
+  /**
+   * Limit how many EmailOTPS to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EmailOTPIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

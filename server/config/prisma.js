@@ -1,23 +1,16 @@
-
 import "dotenv/config";
-import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../../generated/prisma/client.ts";
-import { readFileSync } from "node:fs";
 
-const databaseUrl = new URL(process.env.DATABASE_URL);
-
-const adapter = new PrismaMariaDb({
-    host: databaseUrl.hostname,
-    port: Number(databaseUrl.port),
-    user: decodeURIComponent(databaseUrl.username),
-    password: decodeURIComponent(databaseUrl.password),
-    database: databaseUrl.pathname.slice(1),
-    ssl: {
-        ca: readFileSync(
-            new URL("../../certs/isrgrootx1.pem", import.meta.url)
-        ),
-    },
-    connectionLimit: 5,
+const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL,
 });
 
-export const prisma = new PrismaClient({ adapter });
+const globalForPrisma = globalThis;
+
+export const prisma =
+    globalForPrisma.__nammaQaPrisma ?? new PrismaClient({ adapter });
+
+if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.__nammaQaPrisma = prisma;
+}

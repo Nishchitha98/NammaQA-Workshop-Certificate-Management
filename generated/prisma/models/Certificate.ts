@@ -319,7 +319,6 @@ export type CertificateOrderByWithRelationInput = {
   generatedAt?: Prisma.SortOrder
   emailedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   registration?: Prisma.RegistrationOrderByWithRelationInput
-  _relevance?: Prisma.CertificateOrderByRelevanceInput
 }
 
 export type CertificateWhereUniqueInput = Prisma.AtLeast<{
@@ -503,12 +502,6 @@ export type CertificateUncheckedUpdateManyInput = {
 export type CertificateNullableScalarRelationFilter = {
   is?: Prisma.CertificateWhereInput | null
   isNot?: Prisma.CertificateWhereInput | null
-}
-
-export type CertificateOrderByRelevanceInput = {
-  fields: Prisma.CertificateOrderByRelevanceFieldEnum | Prisma.CertificateOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type CertificateCountOrderByAggregateInput = {
@@ -706,7 +699,41 @@ export type CertificateSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["certificate"]>
 
+export type CertificateSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  certificateId?: boolean
+  registrationId?: boolean
+  certificateNumber?: boolean
+  generationStatus?: boolean
+  approvalStatus?: boolean
+  approvedAt?: boolean
+  approvedBy?: boolean
+  emailStatus?: boolean
+  emailAttempts?: boolean
+  emailError?: boolean
+  emailMessageId?: boolean
+  emailLastAttemptAt?: boolean
+  generatedAt?: boolean
+  emailedAt?: boolean
+  registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["certificate"]>
 
+export type CertificateSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  certificateId?: boolean
+  registrationId?: boolean
+  certificateNumber?: boolean
+  generationStatus?: boolean
+  approvalStatus?: boolean
+  approvedAt?: boolean
+  approvedBy?: boolean
+  emailStatus?: boolean
+  emailAttempts?: boolean
+  emailError?: boolean
+  emailMessageId?: boolean
+  emailLastAttemptAt?: boolean
+  generatedAt?: boolean
+  emailedAt?: boolean
+  registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["certificate"]>
 
 export type CertificateSelectScalar = {
   certificateId?: boolean
@@ -727,6 +754,12 @@ export type CertificateSelectScalar = {
 
 export type CertificateOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"certificateId" | "registrationId" | "certificateNumber" | "generationStatus" | "approvalStatus" | "approvedAt" | "approvedBy" | "emailStatus" | "emailAttempts" | "emailError" | "emailMessageId" | "emailLastAttemptAt" | "generatedAt" | "emailedAt", ExtArgs["result"]["certificate"]>
 export type CertificateInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
+}
+export type CertificateIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
+}
+export type CertificateIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registration?: boolean | Prisma.RegistrationDefaultArgs<ExtArgs>
 }
 
@@ -868,6 +901,30 @@ export interface CertificateDelegate<ExtArgs extends runtime.Types.Extensions.In
   createMany<T extends CertificateCreateManyArgs>(args?: Prisma.SelectSubset<T, CertificateCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Certificates and returns the data saved in the database.
+   * @param {CertificateCreateManyAndReturnArgs} args - Arguments to create many Certificates.
+   * @example
+   * // Create many Certificates
+   * const certificate = await prisma.certificate.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Certificates and only return the `certificateId`
+   * const certificateWithCertificateIdOnly = await prisma.certificate.createManyAndReturn({
+   *   select: { certificateId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends CertificateCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, CertificateCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Certificate.
    * @param {CertificateDeleteArgs} args - Arguments to delete one Certificate.
    * @example
@@ -930,6 +987,36 @@ export interface CertificateDelegate<ExtArgs extends runtime.Types.Extensions.In
    * 
    */
   updateMany<T extends CertificateUpdateManyArgs>(args: Prisma.SelectSubset<T, CertificateUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Certificates and returns the data updated in the database.
+   * @param {CertificateUpdateManyAndReturnArgs} args - Arguments to update many Certificates.
+   * @example
+   * // Update many Certificates
+   * const certificate = await prisma.certificate.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Certificates and only return the `certificateId`
+   * const certificateWithCertificateIdOnly = await prisma.certificate.updateManyAndReturn({
+   *   select: { certificateId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends CertificateUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, CertificateUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CertificatePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Certificate.
@@ -1372,6 +1459,29 @@ export type CertificateCreateManyArgs<ExtArgs extends runtime.Types.Extensions.I
 }
 
 /**
+ * Certificate createManyAndReturn
+ */
+export type CertificateCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * The data used to create many Certificates.
+   */
+  data: Prisma.CertificateCreateManyInput | Prisma.CertificateCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Certificate update
  */
 export type CertificateUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1413,6 +1523,36 @@ export type CertificateUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.I
    * Limit how many Certificates to update.
    */
   limit?: number
+}
+
+/**
+ * Certificate updateManyAndReturn
+ */
+export type CertificateUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Certificate
+   */
+  select?: Prisma.CertificateSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Certificate
+   */
+  omit?: Prisma.CertificateOmit<ExtArgs> | null
+  /**
+   * The data used to update Certificates.
+   */
+  data: Prisma.XOR<Prisma.CertificateUpdateManyMutationInput, Prisma.CertificateUncheckedUpdateManyInput>
+  /**
+   * Filter which Certificates to update
+   */
+  where?: Prisma.CertificateWhereInput
+  /**
+   * Limit how many Certificates to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CertificateIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

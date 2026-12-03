@@ -219,83 +219,18 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const QueryMode = {
+  default: 'default',
+  insensitive: 'insensitive'
+} as const
+
+export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
 export const NullsOrder = {
   first: 'first',
   last: 'last'
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
-export const UserOrderByRelevanceFieldEnum = {
-  fullName: 'fullName',
-  email: 'email',
-  phone: 'phone',
-  password: 'password',
-  collegeName: 'collegeName',
-  department: 'department'
-} as const
-
-export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
-
-
-export const EmailOTPOrderByRelevanceFieldEnum = {
-  otpHash: 'otpHash'
-} as const
-
-export type EmailOTPOrderByRelevanceFieldEnum = (typeof EmailOTPOrderByRelevanceFieldEnum)[keyof typeof EmailOTPOrderByRelevanceFieldEnum]
-
-
-export const WorkshopOrderByRelevanceFieldEnum = {
-  workshopName: 'workshopName',
-  description: 'description',
-  venue: 'venue',
-  organizer: 'organizer'
-} as const
-
-export type WorkshopOrderByRelevanceFieldEnum = (typeof WorkshopOrderByRelevanceFieldEnum)[keyof typeof WorkshopOrderByRelevanceFieldEnum]
-
-
-export const CertificateOrderByRelevanceFieldEnum = {
-  certificateNumber: 'certificateNumber',
-  generationStatus: 'generationStatus',
-  approvalStatus: 'approvalStatus',
-  emailStatus: 'emailStatus',
-  emailError: 'emailError',
-  emailMessageId: 'emailMessageId'
-} as const
-
-export type CertificateOrderByRelevanceFieldEnum = (typeof CertificateOrderByRelevanceFieldEnum)[keyof typeof CertificateOrderByRelevanceFieldEnum]
-
-
-export const FeedbackQuestionOrderByRelevanceFieldEnum = {
-  questionText: 'questionText',
-  category: 'category'
-} as const
-
-export type FeedbackQuestionOrderByRelevanceFieldEnum = (typeof FeedbackQuestionOrderByRelevanceFieldEnum)[keyof typeof FeedbackQuestionOrderByRelevanceFieldEnum]
-
-
-export const FeedbackSubmissionOrderByRelevanceFieldEnum = {
-  remarks: 'remarks'
-} as const
-
-export type FeedbackSubmissionOrderByRelevanceFieldEnum = (typeof FeedbackSubmissionOrderByRelevanceFieldEnum)[keyof typeof FeedbackSubmissionOrderByRelevanceFieldEnum]
-
-
-export const FeedbackOrderByRelevanceFieldEnum = {
-  questionTextSnapshot: 'questionTextSnapshot',
-  categorySnapshot: 'categorySnapshot'
-} as const
-
-export type FeedbackOrderByRelevanceFieldEnum = (typeof FeedbackOrderByRelevanceFieldEnum)[keyof typeof FeedbackOrderByRelevanceFieldEnum]
-
-
-export const AdminAuditLogOrderByRelevanceFieldEnum = {
-  action: 'action',
-  entityType: 'entityType',
-  details: 'details'
-} as const
-
-export type AdminAuditLogOrderByRelevanceFieldEnum = (typeof AdminAuditLogOrderByRelevanceFieldEnum)[keyof typeof AdminAuditLogOrderByRelevanceFieldEnum]
 

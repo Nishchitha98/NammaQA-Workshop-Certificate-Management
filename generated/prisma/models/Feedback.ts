@@ -288,7 +288,6 @@ export type FeedbackOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   workshop?: Prisma.WorkshopOrderByWithRelationInput
   question?: Prisma.FeedbackQuestionOrderByWithRelationInput
-  _relevance?: Prisma.FeedbackOrderByRelevanceInput
 }
 
 export type FeedbackWhereUniqueInput = Prisma.AtLeast<{
@@ -429,12 +428,6 @@ export type FeedbackListRelationFilter = {
 
 export type FeedbackOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type FeedbackOrderByRelevanceInput = {
-  fields: Prisma.FeedbackOrderByRelevanceFieldEnum | Prisma.FeedbackOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type FeedbackSubmissionIdQuestionIdCompoundUniqueInput = {
@@ -1063,7 +1056,37 @@ export type FeedbackSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   question?: boolean | Prisma.FeedbackQuestionDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["feedback"]>
 
+export type FeedbackSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  feedbackId?: boolean
+  submissionId?: boolean
+  userId?: boolean
+  workshopId?: boolean
+  questionId?: boolean
+  questionTextSnapshot?: boolean
+  categorySnapshot?: boolean
+  rating?: boolean
+  submittedAt?: boolean
+  submission?: boolean | Prisma.FeedbackSubmissionDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workshop?: boolean | Prisma.WorkshopDefaultArgs<ExtArgs>
+  question?: boolean | Prisma.FeedbackQuestionDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["feedback"]>
 
+export type FeedbackSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  feedbackId?: boolean
+  submissionId?: boolean
+  userId?: boolean
+  workshopId?: boolean
+  questionId?: boolean
+  questionTextSnapshot?: boolean
+  categorySnapshot?: boolean
+  rating?: boolean
+  submittedAt?: boolean
+  submission?: boolean | Prisma.FeedbackSubmissionDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workshop?: boolean | Prisma.WorkshopDefaultArgs<ExtArgs>
+  question?: boolean | Prisma.FeedbackQuestionDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["feedback"]>
 
 export type FeedbackSelectScalar = {
   feedbackId?: boolean
@@ -1079,6 +1102,18 @@ export type FeedbackSelectScalar = {
 
 export type FeedbackOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"feedbackId" | "submissionId" | "userId" | "workshopId" | "questionId" | "questionTextSnapshot" | "categorySnapshot" | "rating" | "submittedAt", ExtArgs["result"]["feedback"]>
 export type FeedbackInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  submission?: boolean | Prisma.FeedbackSubmissionDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workshop?: boolean | Prisma.WorkshopDefaultArgs<ExtArgs>
+  question?: boolean | Prisma.FeedbackQuestionDefaultArgs<ExtArgs>
+}
+export type FeedbackIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  submission?: boolean | Prisma.FeedbackSubmissionDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  workshop?: boolean | Prisma.WorkshopDefaultArgs<ExtArgs>
+  question?: boolean | Prisma.FeedbackQuestionDefaultArgs<ExtArgs>
+}
+export type FeedbackIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   submission?: boolean | Prisma.FeedbackSubmissionDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   workshop?: boolean | Prisma.WorkshopDefaultArgs<ExtArgs>
@@ -1221,6 +1256,30 @@ export interface FeedbackDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends FeedbackCreateManyArgs>(args?: Prisma.SelectSubset<T, FeedbackCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Feedbacks and returns the data saved in the database.
+   * @param {FeedbackCreateManyAndReturnArgs} args - Arguments to create many Feedbacks.
+   * @example
+   * // Create many Feedbacks
+   * const feedback = await prisma.feedback.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Feedbacks and only return the `feedbackId`
+   * const feedbackWithFeedbackIdOnly = await prisma.feedback.createManyAndReturn({
+   *   select: { feedbackId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends FeedbackCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, FeedbackCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Feedback.
    * @param {FeedbackDeleteArgs} args - Arguments to delete one Feedback.
    * @example
@@ -1283,6 +1342,36 @@ export interface FeedbackDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends FeedbackUpdateManyArgs>(args: Prisma.SelectSubset<T, FeedbackUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Feedbacks and returns the data updated in the database.
+   * @param {FeedbackUpdateManyAndReturnArgs} args - Arguments to update many Feedbacks.
+   * @example
+   * // Update many Feedbacks
+   * const feedback = await prisma.feedback.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Feedbacks and only return the `feedbackId`
+   * const feedbackWithFeedbackIdOnly = await prisma.feedback.updateManyAndReturn({
+   *   select: { feedbackId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends FeedbackUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, FeedbackUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FeedbackPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Feedback.
@@ -1723,6 +1812,29 @@ export type FeedbackCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Feedback createManyAndReturn
+ */
+export type FeedbackCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * The data used to create many Feedbacks.
+   */
+  data: Prisma.FeedbackCreateManyInput | Prisma.FeedbackCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * Feedback update
  */
 export type FeedbackUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1764,6 +1876,36 @@ export type FeedbackUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Feedbacks to update.
    */
   limit?: number
+}
+
+/**
+ * Feedback updateManyAndReturn
+ */
+export type FeedbackUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Feedback
+   */
+  select?: Prisma.FeedbackSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Feedback
+   */
+  omit?: Prisma.FeedbackOmit<ExtArgs> | null
+  /**
+   * The data used to update Feedbacks.
+   */
+  data: Prisma.XOR<Prisma.FeedbackUpdateManyMutationInput, Prisma.FeedbackUncheckedUpdateManyInput>
+  /**
+   * Filter which Feedbacks to update
+   */
+  where?: Prisma.FeedbackWhereInput
+  /**
+   * Limit how many Feedbacks to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.FeedbackIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

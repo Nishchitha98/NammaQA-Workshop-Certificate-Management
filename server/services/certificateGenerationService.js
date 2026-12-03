@@ -62,7 +62,7 @@ const claimCertificate = async (registration) => {
     return claim.count === 1 ? certificate : null;
 };
 
-const generateForRegistration = async (registration, adminUserId) => {
+const generateForRegistration = async (registration) => {
     let certificate;
 
     try {
@@ -78,17 +78,15 @@ const generateForRegistration = async (registration, adminUserId) => {
         }
 
         const generatedAt = new Date();
-        const adminId = Number(adminUserId);
-        const shouldApprove = Number.isInteger(adminId) && adminId > 0;
         const updatedCertificate = await prisma.certificate.update({
             where: {
                 certificateId: certificate.certificateId,
             },
             data: {
                 generationStatus: "GENERATED",
-                approvalStatus: shouldApprove ? "APPROVED" : "PENDING",
-                approvedAt: shouldApprove ? generatedAt : null,
-                approvedBy: shouldApprove ? adminId : null,
+                approvalStatus: "PENDING",
+                approvedAt: null,
+                approvedBy: null,
                 generatedAt,
             },
         });
@@ -122,10 +120,7 @@ const generateForRegistration = async (registration, adminUserId) => {
     }
 };
 
-export const generateCertificateForRegistration = async (
-    registrationId,
-    adminUserId
-) => {
+export const generateCertificateForRegistration = async (registrationId) => {
     const id = Number(registrationId);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -154,13 +149,10 @@ export const generateCertificateForRegistration = async (
         throw new Error("REGISTRATION_NOT_ELIGIBLE");
     }
 
-    return generateForRegistration(registration, adminUserId);
+    return generateForRegistration(registration);
 };
 
-export const generateCertificatesForWorkshop = async (
-    workshopId,
-    adminUserId
-) => {
+export const generateCertificatesForWorkshop = async (workshopId) => {
     const id = Number(workshopId);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -206,10 +198,7 @@ export const generateCertificatesForWorkshop = async (
 
     for (const registration of registrations) {
         try {
-            const result = await generateForRegistration(
-                registration,
-                adminUserId
-            );
+            const result = await generateForRegistration(registration);
 
             if (result.certificateId) {
                 summary.certificateIds.push(result.certificateId);

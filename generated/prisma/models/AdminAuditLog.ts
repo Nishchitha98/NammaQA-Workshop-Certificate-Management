@@ -252,7 +252,6 @@ export type AdminAuditLogOrderByWithRelationInput = {
   details?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   admin?: Prisma.UserOrderByWithRelationInput
-  _relevance?: Prisma.AdminAuditLogOrderByRelevanceInput
 }
 
 export type AdminAuditLogWhereUniqueInput = Prisma.AtLeast<{
@@ -371,12 +370,6 @@ export type AdminAuditLogListRelationFilter = {
 
 export type AdminAuditLogOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
-}
-
-export type AdminAuditLogOrderByRelevanceInput = {
-  fields: Prisma.AdminAuditLogOrderByRelevanceFieldEnum | Prisma.AdminAuditLogOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type AdminAuditLogCountOrderByAggregateInput = {
@@ -567,7 +560,27 @@ export type AdminAuditLogSelect<ExtArgs extends runtime.Types.Extensions.Interna
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["adminAuditLog"]>
 
+export type AdminAuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  auditId?: boolean
+  adminUserId?: boolean
+  action?: boolean
+  entityType?: boolean
+  entityId?: boolean
+  details?: boolean
+  createdAt?: boolean
+  admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["adminAuditLog"]>
 
+export type AdminAuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  auditId?: boolean
+  adminUserId?: boolean
+  action?: boolean
+  entityType?: boolean
+  entityId?: boolean
+  details?: boolean
+  createdAt?: boolean
+  admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}, ExtArgs["result"]["adminAuditLog"]>
 
 export type AdminAuditLogSelectScalar = {
   auditId?: boolean
@@ -581,6 +594,12 @@ export type AdminAuditLogSelectScalar = {
 
 export type AdminAuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"auditId" | "adminUserId" | "action" | "entityType" | "entityId" | "details" | "createdAt", ExtArgs["result"]["adminAuditLog"]>
 export type AdminAuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type AdminAuditLogIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+}
+export type AdminAuditLogIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   admin?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
@@ -715,6 +734,30 @@ export interface AdminAuditLogDelegate<ExtArgs extends runtime.Types.Extensions.
   createMany<T extends AdminAuditLogCreateManyArgs>(args?: Prisma.SelectSubset<T, AdminAuditLogCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many AdminAuditLogs and returns the data saved in the database.
+   * @param {AdminAuditLogCreateManyAndReturnArgs} args - Arguments to create many AdminAuditLogs.
+   * @example
+   * // Create many AdminAuditLogs
+   * const adminAuditLog = await prisma.adminAuditLog.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many AdminAuditLogs and only return the `auditId`
+   * const adminAuditLogWithAuditIdOnly = await prisma.adminAuditLog.createManyAndReturn({
+   *   select: { auditId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends AdminAuditLogCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, AdminAuditLogCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a AdminAuditLog.
    * @param {AdminAuditLogDeleteArgs} args - Arguments to delete one AdminAuditLog.
    * @example
@@ -777,6 +820,36 @@ export interface AdminAuditLogDelegate<ExtArgs extends runtime.Types.Extensions.
    * 
    */
   updateMany<T extends AdminAuditLogUpdateManyArgs>(args: Prisma.SelectSubset<T, AdminAuditLogUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more AdminAuditLogs and returns the data updated in the database.
+   * @param {AdminAuditLogUpdateManyAndReturnArgs} args - Arguments to update many AdminAuditLogs.
+   * @example
+   * // Update many AdminAuditLogs
+   * const adminAuditLog = await prisma.adminAuditLog.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more AdminAuditLogs and only return the `auditId`
+   * const adminAuditLogWithAuditIdOnly = await prisma.adminAuditLog.updateManyAndReturn({
+   *   select: { auditId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends AdminAuditLogUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, AdminAuditLogUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AdminAuditLogPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one AdminAuditLog.
@@ -1212,6 +1285,29 @@ export type AdminAuditLogCreateManyArgs<ExtArgs extends runtime.Types.Extensions
 }
 
 /**
+ * AdminAuditLog createManyAndReturn
+ */
+export type AdminAuditLogCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAuditLog
+   */
+  select?: Prisma.AdminAuditLogSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAuditLog
+   */
+  omit?: Prisma.AdminAuditLogOmit<ExtArgs> | null
+  /**
+   * The data used to create many AdminAuditLogs.
+   */
+  data: Prisma.AdminAuditLogCreateManyInput | Prisma.AdminAuditLogCreateManyInput[]
+  skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAuditLogIncludeCreateManyAndReturn<ExtArgs> | null
+}
+
+/**
  * AdminAuditLog update
  */
 export type AdminAuditLogUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1253,6 +1349,36 @@ export type AdminAuditLogUpdateManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many AdminAuditLogs to update.
    */
   limit?: number
+}
+
+/**
+ * AdminAuditLog updateManyAndReturn
+ */
+export type AdminAuditLogUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AdminAuditLog
+   */
+  select?: Prisma.AdminAuditLogSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the AdminAuditLog
+   */
+  omit?: Prisma.AdminAuditLogOmit<ExtArgs> | null
+  /**
+   * The data used to update AdminAuditLogs.
+   */
+  data: Prisma.XOR<Prisma.AdminAuditLogUpdateManyMutationInput, Prisma.AdminAuditLogUncheckedUpdateManyInput>
+  /**
+   * Filter which AdminAuditLogs to update
+   */
+  where?: Prisma.AdminAuditLogWhereInput
+  /**
+   * Limit how many AdminAuditLogs to update.
+   */
+  limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AdminAuditLogIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

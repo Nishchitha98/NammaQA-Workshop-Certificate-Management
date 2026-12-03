@@ -286,7 +286,6 @@ export type WorkshopOrderByWithRelationInput = {
   feedbackQuestions?: Prisma.FeedbackQuestionOrderByRelationAggregateInput
   feedbackSubmissions?: Prisma.FeedbackSubmissionOrderByRelationAggregateInput
   feedbacks?: Prisma.FeedbackOrderByRelationAggregateInput
-  _relevance?: Prisma.WorkshopOrderByRelevanceInput
 }
 
 export type WorkshopWhereUniqueInput = Prisma.AtLeast<{
@@ -455,12 +454,6 @@ export type WorkshopUncheckedUpdateManyInput = {
   certificateAvailableAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumWorkshopStatusFieldUpdateOperationsInput | $Enums.WorkshopStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type WorkshopOrderByRelevanceInput = {
-  fields: Prisma.WorkshopOrderByRelevanceFieldEnum | Prisma.WorkshopOrderByRelevanceFieldEnum[]
-  sort: Prisma.SortOrder
-  search: string
 }
 
 export type WorkshopCountOrderByAggregateInput = {
@@ -983,7 +976,33 @@ export type WorkshopSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   _count?: boolean | Prisma.WorkshopCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["workshop"]>
 
+export type WorkshopSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  workshopId?: boolean
+  workshopName?: boolean
+  description?: boolean
+  workshopDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
+  venue?: boolean
+  organizer?: boolean
+  certificateAvailableAt?: boolean
+  status?: boolean
+  createdAt?: boolean
+}, ExtArgs["result"]["workshop"]>
 
+export type WorkshopSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
+  workshopId?: boolean
+  workshopName?: boolean
+  description?: boolean
+  workshopDate?: boolean
+  startTime?: boolean
+  endTime?: boolean
+  venue?: boolean
+  organizer?: boolean
+  certificateAvailableAt?: boolean
+  status?: boolean
+  createdAt?: boolean
+}, ExtArgs["result"]["workshop"]>
 
 export type WorkshopSelectScalar = {
   workshopId?: boolean
@@ -1007,6 +1026,8 @@ export type WorkshopInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   feedbacks?: boolean | Prisma.Workshop$feedbacksArgs<ExtArgs>
   _count?: boolean | Prisma.WorkshopCountOutputTypeDefaultArgs<ExtArgs>
 }
+export type WorkshopIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type WorkshopIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $WorkshopPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Workshop"
@@ -1146,6 +1167,30 @@ export interface WorkshopDelegate<ExtArgs extends runtime.Types.Extensions.Inter
   createMany<T extends WorkshopCreateManyArgs>(args?: Prisma.SelectSubset<T, WorkshopCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
 
   /**
+   * Create many Workshops and returns the data saved in the database.
+   * @param {WorkshopCreateManyAndReturnArgs} args - Arguments to create many Workshops.
+   * @example
+   * // Create many Workshops
+   * const workshop = await prisma.workshop.createManyAndReturn({
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Create many Workshops and only return the `workshopId`
+   * const workshopWithWorkshopIdOnly = await prisma.workshop.createManyAndReturn({
+   *   select: { workshopId: true },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  createManyAndReturn<T extends WorkshopCreateManyAndReturnArgs>(args?: Prisma.SelectSubset<T, WorkshopCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkshopPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+  /**
    * Delete a Workshop.
    * @param {WorkshopDeleteArgs} args - Arguments to delete one Workshop.
    * @example
@@ -1208,6 +1253,36 @@ export interface WorkshopDelegate<ExtArgs extends runtime.Types.Extensions.Inter
    * 
    */
   updateMany<T extends WorkshopUpdateManyArgs>(args: Prisma.SelectSubset<T, WorkshopUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<Prisma.BatchPayload>
+
+  /**
+   * Update zero or more Workshops and returns the data updated in the database.
+   * @param {WorkshopUpdateManyAndReturnArgs} args - Arguments to update many Workshops.
+   * @example
+   * // Update many Workshops
+   * const workshop = await prisma.workshop.updateManyAndReturn({
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * 
+   * // Update zero or more Workshops and only return the `workshopId`
+   * const workshopWithWorkshopIdOnly = await prisma.workshop.updateManyAndReturn({
+   *   select: { workshopId: true },
+   *   where: {
+   *     // ... provide filter here
+   *   },
+   *   data: [
+   *     // ... provide data here
+   *   ]
+   * })
+   * Note, that providing `undefined` is treated as the value not being there.
+   * Read more here: https://pris.ly/d/null-undefined
+   * 
+   */
+  updateManyAndReturn<T extends WorkshopUpdateManyAndReturnArgs>(args: Prisma.SelectSubset<T, WorkshopUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WorkshopPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
   /**
    * Create or update one Workshop.
@@ -1650,6 +1725,25 @@ export type WorkshopCreateManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
 }
 
 /**
+ * Workshop createManyAndReturn
+ */
+export type WorkshopCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Workshop
+   */
+  select?: Prisma.WorkshopSelectCreateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Workshop
+   */
+  omit?: Prisma.WorkshopOmit<ExtArgs> | null
+  /**
+   * The data used to create many Workshops.
+   */
+  data: Prisma.WorkshopCreateManyInput | Prisma.WorkshopCreateManyInput[]
+  skipDuplicates?: boolean
+}
+
+/**
  * Workshop update
  */
 export type WorkshopUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1679,6 +1773,32 @@ export type WorkshopUpdateArgs<ExtArgs extends runtime.Types.Extensions.Internal
  * Workshop updateMany
  */
 export type WorkshopUpdateManyArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * The data used to update Workshops.
+   */
+  data: Prisma.XOR<Prisma.WorkshopUpdateManyMutationInput, Prisma.WorkshopUncheckedUpdateManyInput>
+  /**
+   * Filter which Workshops to update
+   */
+  where?: Prisma.WorkshopWhereInput
+  /**
+   * Limit how many Workshops to update.
+   */
+  limit?: number
+}
+
+/**
+ * Workshop updateManyAndReturn
+ */
+export type WorkshopUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Workshop
+   */
+  select?: Prisma.WorkshopSelectUpdateManyAndReturn<ExtArgs> | null
+  /**
+   * Omit specific fields from the Workshop
+   */
+  omit?: Prisma.WorkshopOmit<ExtArgs> | null
   /**
    * The data used to update Workshops.
    */

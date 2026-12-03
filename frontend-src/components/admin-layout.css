@@ -36,7 +36,7 @@
 }
 
 .admin-brand-sub {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.14em;
     color: var(--text-muted, #6B7280);
@@ -45,7 +45,7 @@
 .admin-nav-label {
     padding: 0 12px 8px;
     color: var(--text-muted, #6B7280);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
 }
@@ -63,7 +63,7 @@
     padding: 12px 14px;
     text-decoration: none;
     color: var(--text-secondary, #4B5563);
-    font-size: 13.5px;
+    font-size: 14.5px;
     font-weight: 600;
     border-radius: 10px;
     border-left: 3px solid transparent;
@@ -96,7 +96,7 @@
     background: var(--error-bg, #FEF2F2);
     color: var(--crimson-primary, #C81E27);
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 14.5px;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -139,7 +139,7 @@
     border-radius: 8px;
     width: 38px;
     height: 38px;
-    font-size: 18px;
+    font-size: 19px;
     color: var(--navy-primary, #0F1246);
     cursor: pointer;
 }
@@ -148,12 +148,12 @@
     margin: 0;
     color: var(--navy-primary, #0F1246);
     font-weight: 700;
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .admin-topbar span {
     color: var(--text-muted, #6B7280);
-    font-size: 11.5px;
+    font-size: 12.5px;
 }
 
 .admin-profile {
@@ -165,13 +165,13 @@
 .admin-profile strong {
     display: block;
     color: var(--navy-primary, #0F1246);
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .admin-profile span {
     display: block;
     margin-top: 2px;
-    font-size: 11.5px;
+    font-size: 12.5px;
 }
 
 .admin-avatar {
@@ -183,7 +183,7 @@
     color: #FFFFFF;
     background: var(--navy-primary, #0F1246);
     font-weight: 800;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .admin-content {

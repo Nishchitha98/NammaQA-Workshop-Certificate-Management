@@ -49,6 +49,13 @@ domain for production deployments, the deployment URL for previews, and
 `http://localhost:${PORT || 3000}` during local development. No `APP_BASE_URL`
 setting is required. `PORT` is optional and defaults to `3000`.
 
+The MariaDB adapter uses a five-connection pool and allows up to 10 seconds to
+establish a database connection. If sign-in reports that the pool could not
+retrieve a connection, check that the database is running and reachable from
+the app, and verify the host, port, credentials, TLS certificate, and any
+provider IP allowlist in `DATABASE_URL`/the database settings. Increasing the
+pool size does not fix a database that cannot be reached.
+
 To use environment-managed administrator credentials, configure
 `ADMIN_FULL_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `.env.local` or Vercel.
 On successful login with those credentials, the application creates the

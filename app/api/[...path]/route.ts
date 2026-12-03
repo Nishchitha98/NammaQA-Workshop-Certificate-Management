@@ -9,7 +9,7 @@ import { getAllWorkshops, getAllAdminWorkshops, getWorkshopById, createWorkshop,
 import { registerForWorkshop, getWorkshopRegistration, getMyRegistrations } from "@/server/services/registrationService.js";
 import { getAdminDashboardStats, getAdminStudents, getAdminRegistrations, getAdminFeedback } from "@/server/services/adminService.js";
 import { getAllCertificates, getCertificateDetails, approveCertificate, bulkApproveCertificates, generateCertificatePdfForAdmin } from "@/server/services/adminCertificateService.js";
-import { sendCertificateEmail, retryCertificateEmail, sendAllEligibleCertificateEmails, retryFailedCertificateEmails, sendCertificateEmailsForIds } from "@/server/services/certificateEmailService.js";
+import { sendCertificateEmail, retryCertificateEmail, sendAllEligibleCertificateEmails, retryFailedCertificateEmails } from "@/server/services/certificateEmailService.js";
 import { generateCertificateForRegistration } from "@/server/services/certificateGenerationService.js";
 import { generateCertificatesForWorkshop } from "@/server/services/certificateGenerationService.js";
 import { getMyCertificates, getStudentCertificateById } from "@/server/services/certificateService.js";
@@ -80,22 +80,6 @@ function pdfResponseBody(pdfBuffer: Uint8Array): ArrayBuffer {
     const body = new Uint8Array(pdfBuffer.byteLength);
     body.set(pdfBuffer);
     return body.buffer;
-}
-
-async function sendGeneratedCertificateEmails(certificateIds: number[]) {
-    if (process.env.NODE_ENV !== "production") {
-        return {
-            success: true,
-            totalEligible: certificateIds.length,
-            sent: 0,
-            failed: 0,
-            skipped: certificateIds.length,
-            results: [],
-            deferredOutsideProduction: true,
-        };
-    }
-
-    return sendCertificateEmailsForIds(certificateIds);
 }
 
 function errorResponse(error: unknown) {
@@ -309,20 +293,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
             return json({ success: true, message: `Approved ${result.approved} certificate(s); ${result.skipped} selected certificate(s) were missing or not eligible.`, ...result });
         }
         if (/^certificates\/admin\/generate\/[^/]+$/.test(key)) {
-            const user = await admin(request);
-            const result = await generateCertificateForRegistration(
-                path[3],
-                user.userId
-            );
-            const emailDelivery = result.certificateId
-                ? await sendGeneratedCertificateEmails([result.certificateId])
-                : null;
+            await admin(request);
+            const result = await generateCertificateForRegistration(path[3]);
             return json({
                 success: true,
                 message: result.alreadyGenerated
                     ? "Certificate already exists."
-                    : "Certificate generated and approved.",
-                emailDelivery,
+                    : "Certificate generated and awaiting admin approval.",
                 ...result,
             });
         }
@@ -360,26 +337,15 @@ export async function PUT(request: NextRequest, context: { params: Promise<{ pat
             let message = "Workshop updated successfully.";
             if (workshop.status === "COMPLETED") {
                 const generation = await generateCertificatesForWorkshop(
-                    workshop.workshopId,
-                    user.userId
+                    workshop.workshopId
                 );
-                const emailDelivery = await sendGeneratedCertificateEmails(
-                    generation.certificateIds
-                );
-                certificateGeneration = { ...generation, emailDelivery };
+                certificateGeneration = generation;
                 if (generation.failed > 0) {
                     message = `Workshop updated; certificate generation failed for ${generation.failed} registration(s).`;
                 } else if (generation.totalEligible === 0) {
                     message = "Workshop marked completed. No registered students were eligible for certificates.";
-                } else if (emailDelivery.failed > 0) {
-                    message = `Workshop marked completed; ${generation.generated} certificate(s) generated, but ${emailDelivery.failed} email(s) failed.`;
-                } else if (
-                    "deferredOutsideProduction" in emailDelivery &&
-                    emailDelivery.deferredOutsideProduction
-                ) {
-                    message = `Workshop marked completed. ${generation.generated} certificate(s) generated and approved; automatic email delivery is disabled outside production.`;
                 } else {
-                    message = `Workshop marked completed. ${generation.generated} certificate(s) generated and approved; ${emailDelivery.sent} email(s) sent.`;
+                    message = `Workshop marked completed. ${generation.generated} certificate(s) generated and awaiting admin approval.`;
                 }
             }
             return json({ success: true, message, workshop, certificateGeneration });

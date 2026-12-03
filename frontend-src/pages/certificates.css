@@ -28,14 +28,14 @@
 
 .certificate-summary span {
     color: #64748b;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 600;
 }
 
 .certificate-summary strong {
     margin-top: 8px;
     color: #14264b;
-    font-size: 25px;
+    font-size: 26px;
 }
 
 .certificate-toolbar {
@@ -55,7 +55,7 @@
     border: 1px solid #dce3ee;
     border-radius: 9px;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .certificate-toolbar input:focus,
@@ -84,13 +84,13 @@
 
 .certificate-bulk-bar strong {
     color: #1d355f;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .certificate-bulk-bar span {
     margin-top: 4px;
     color: #64748b;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .certificate-bulk-actions,
@@ -106,7 +106,7 @@
     color: #315d9c;
     padding: 8px;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -132,7 +132,7 @@
     width: 100%;
     min-width: 1320px;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .certificate-table th {
@@ -141,7 +141,7 @@
     background: #f7f9fc;
     border-bottom: 1px solid #e7ebf2;
     text-align: left;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.045em;
     text-transform: uppercase;
@@ -182,7 +182,7 @@
     align-items: center;
     padding: 5px 9px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     line-height: 1.2;
     white-space: nowrap;
@@ -226,7 +226,7 @@
     background: #f3f7fd;
     color: #285489;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 750;
     white-space: nowrap;
     cursor: pointer;
@@ -250,7 +250,7 @@
     background: #f0faf3;
     color: #21613d;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 750;
     white-space: nowrap;
     cursor: pointer;
@@ -270,7 +270,7 @@
     max-width: 190px;
     margin-top: 5px;
     color: #a52c36;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.4;
     overflow-wrap: anywhere;
 }
@@ -280,13 +280,13 @@
     max-width: 190px;
     margin-top: 5px;
     color: #78869a;
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.4;
 }
 
 .certificate-muted {
     color: #9aa4b2;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .certificate-table-message {
@@ -298,7 +298,7 @@
     gap: 10px;
     color: #64748b;
     text-align: center;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .certificate-error-state {
@@ -317,7 +317,7 @@
     background: #173b70;
     color: #fff;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 750;
     cursor: pointer;
 }
@@ -341,13 +341,13 @@
 .certificate-email-panel h2 {
     margin: 0;
     color: #1d2c45;
-    font-size: 15px;
+    font-size: 17px;
 }
 
 .certificate-email-panel p {
     margin: 5px 0 0;
     color: #68768b;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .certificate-toast {
@@ -359,7 +359,7 @@
     margin: 12px 0;
     border: 1px solid;
     border-radius: 9px;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .certificate-toast.success {
@@ -378,7 +378,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-size: 20px;
+    font-size: 21px;
     cursor: pointer;
 }
 
@@ -411,12 +411,12 @@
 .certificate-preview-header h2 {
     margin: 3px 0 4px;
     color: #1d2c45;
-    font-size: 17px;
+    font-size: 19px;
 }
 
 .certificate-preview-header span {
     color: #67758b;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .certificate-preview-content {
@@ -445,7 +445,7 @@
 
 .certificate-preview-footer > span {
     color: #64748b;
-    font-size: 12px;
+    font-size: 13px;
 }
 
 .student-certificates-page {
@@ -473,7 +473,7 @@
 .certificate-eyebrow {
     margin: 0;
     color: #6381ac;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.12em;
 }
@@ -481,14 +481,14 @@
 .student-certificates-heading h1 {
     margin: 7px 0;
     color: #182b4b;
-    font-size: clamp(26px, 4vw, 36px);
+    font-size: clamp(28px, calc(4vw + 2px), 38px);
     letter-spacing: -0.035em;
 }
 
 .student-certificates-heading p:last-child {
     margin: 0;
     color: #6b778b;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .certificate-refresh-btn {
@@ -502,7 +502,7 @@
     background: #fff;
     color: #315783;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
 }
@@ -541,7 +541,7 @@
 .student-certificate-card h2 {
     margin: 6px 0 0;
     color: #203553;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .student-certificate-meta {
@@ -562,12 +562,12 @@
 .student-certificate-meta span {
     margin-bottom: 5px;
     color: #7a8799;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .student-certificate-meta strong {
     color: #354762;
-    font-size: 12px;
+    font-size: 13px;
     overflow-wrap: anywhere;
 }
 
@@ -578,7 +578,7 @@
     background: #fff7e7;
     border: 1px solid #f3e3bd;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -589,7 +589,7 @@
     background: #f0f6ff;
     border: 1px solid #d5e4f8;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 13px;
     line-height: 1.6;
 }
 
@@ -603,7 +603,7 @@
     padding: 0 15px;
     border-radius: 8px;
     font: inherit;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 750;
     cursor: pointer;
 }
@@ -637,13 +637,13 @@
     border: 1px solid #e1e8f1;
     border-radius: 15px;
     text-align: center;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .student-certificate-state h2 {
     margin: 0 0 8px;
     color: #203553;
-    font-size: 18px;
+    font-size: 20px;
 }
 
 .student-certificate-state p {
@@ -662,7 +662,7 @@
     background: #fff3f3;
     border: 1px solid #f1d2d3;
     border-radius: 9px;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .certificate-student-error span {
@@ -673,7 +673,7 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font-size: 19px;
+    font-size: 20px;
     cursor: pointer;
 }
 
@@ -751,7 +751,7 @@
     }
 
     .certificate-summary strong {
-        font-size: 21px;
+        font-size: 22px;
     }
 
     .certificate-modal-backdrop {

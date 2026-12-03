@@ -1,30 +1,29 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
 }
 
 // 1. USERS
 model User {
-  userId           Int       @id @default(autoincrement()) @map("user_id")
-  fullName         String    @map("full_name") @db.VarChar(100)
-  email            String    @unique @db.VarChar(150)
-  phone            String?   @unique @db.VarChar(15)
-  password         String    @db.VarChar(255)
+  userId   Int     @id @default(autoincrement()) @map("user_id")
+  fullName String  @map("full_name") @db.VarChar(100)
+  email    String  @unique @db.VarChar(150)
+  phone    String? @unique @db.VarChar(15)
+  password String  @db.VarChar(255)
 
-  collegeName      String?   @map("college_name") @db.VarChar(255)
-  department       String?   @db.VarChar(255)
-  currentSemester  Int?      @map("current_semester")
+  collegeName     String? @map("college_name") @db.VarChar(255)
+  department      String? @db.VarChar(255)
+  currentSemester Int?    @map("current_semester")
 
-  role             UserRole  @default(STUDENT)
-  isEmailVerified  Boolean   @default(false) @map("is_email_verified")
-  emailVerifiedAt  DateTime? @map("email_verified_at") @db.DateTime(0)
-  createdAt        DateTime  @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt        DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+  role            UserRole  @default(STUDENT)
+  isEmailVerified Boolean   @default(false) @map("is_email_verified")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamp(0)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamp(0)
 
   emailOtps           EmailOTP[]
   registrations       Registration[]
@@ -37,15 +36,15 @@ model User {
 
 // 2. EMAIL OTPS
 model EmailOTP {
-  otpId      Int      @id @default(autoincrement()) @map("otp_id")
-  userId     Int      @map("user_id")
-  otpHash    String   @map("otp_hash") @db.VarChar(255)
-  expiresAt  DateTime @map("expires_at") @db.DateTime(0)
-  attempts   Int      @default(0)
-  isUsed     Boolean  @default(false) @map("is_used")
-  createdAt  DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  otpId     Int      @id @default(autoincrement()) @map("otp_id")
+  userId    Int      @map("user_id")
+  otpHash   String   @map("otp_hash") @db.VarChar(255)
+  expiresAt DateTime @map("expires_at") @db.Timestamp(0)
+  attempts  Int      @default(0)
+  isUsed    Boolean  @default(false) @map("is_used")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(0)
 
-  user       User     @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [userId], onDelete: Cascade)
 
   @@index([userId])
   @@map("email_otps")
@@ -53,22 +52,22 @@ model EmailOTP {
 
 // 3. WORKSHOPS
 model Workshop {
-  workshopId             Int       @id @default(autoincrement()) @map("workshop_id")
-  workshopName           String    @map("workshop_name") @db.VarChar(150)
-  description            String?   @db.Text
-  workshopDate           DateTime  @map("workshop_date") @db.Date
-  startTime              DateTime? @map("start_time") @db.Time(0)
-  endTime                DateTime? @map("end_time") @db.Time(0)
-  venue                  String?   @db.VarChar(200)
-  organizer              String?   @db.VarChar(150)
-  certificateAvailableAt DateTime? @map("certificate_available_at") @db.DateTime(0)
+  workshopId             Int            @id @default(autoincrement()) @map("workshop_id")
+  workshopName           String         @map("workshop_name") @db.VarChar(150)
+  description            String?        @db.Text
+  workshopDate           DateTime       @map("workshop_date") @db.Date
+  startTime              DateTime?      @map("start_time") @db.Time(0)
+  endTime                DateTime?      @map("end_time") @db.Time(0)
+  venue                  String?        @db.VarChar(200)
+  organizer              String?        @db.VarChar(150)
+  certificateAvailableAt DateTime?      @map("certificate_available_at") @db.Timestamp(0)
   status                 WorkshopStatus @default(SCHEDULED)
-  createdAt              DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  createdAt              DateTime       @default(now()) @map("created_at") @db.Timestamp(0)
 
-  registrations          Registration[]
-  feedbackQuestions      FeedbackQuestion[]
-  feedbackSubmissions    FeedbackSubmission[]
-  feedbacks              Feedback[]
+  registrations       Registration[]
+  feedbackQuestions   FeedbackQuestion[]
+  feedbackSubmissions FeedbackSubmission[]
+  feedbacks           Feedback[]
 
   @@map("workshops")
 }
@@ -78,94 +77,93 @@ model Registration {
   registrationId   Int                @id @default(autoincrement()) @map("registration_id")
   userId           Int                @map("user_id")
   workshopId       Int                @map("workshop_id")
-  registrationDate DateTime           @default(now()) @map("registration_date") @db.DateTime(0)
+  registrationDate DateTime           @default(now()) @map("registration_date") @db.Timestamp(0)
   status           RegistrationStatus @default(REGISTERED)
 
-  user      User     @relation(fields: [userId], references: [userId], onDelete: Restrict)
-workshop  Workshop @relation(fields: [workshopId], references: [workshopId], onDelete: Restrict)
-  certificate      Certificate?
+  user        User         @relation(fields: [userId], references: [userId], onDelete: Restrict)
+  workshop    Workshop     @relation(fields: [workshopId], references: [workshopId], onDelete: Restrict)
+  certificate Certificate?
 
   @@unique([userId, workshopId])
   @@map("registrations")
 }
 
 // 5. CERTIFICATES
-
 model Certificate {
-  certificateId      Int          @id @default(autoincrement()) @map("certificate_id")
-  registrationId     Int          @unique @map("registration_id")
-  certificateNumber  String       @unique @map("certificate_number") @db.VarChar(100)
+  certificateId     Int    @id @default(autoincrement()) @map("certificate_id")
+  registrationId    Int    @unique @map("registration_id")
+  certificateNumber String @unique @map("certificate_number") @db.VarChar(100)
 
-  generationStatus   String       @default("PENDING") @map("generation_status") @db.VarChar(30)
-  approvalStatus     String       @default("PENDING") @map("approval_status") @db.VarChar(30)
-  approvedAt         DateTime?    @map("approved_at") @db.DateTime(0)
-  approvedBy         Int?         @map("approved_by")
+  generationStatus String    @default("PENDING") @map("generation_status") @db.VarChar(30)
+  approvalStatus   String    @default("PENDING") @map("approval_status") @db.VarChar(30)
+  approvedAt       DateTime? @map("approved_at") @db.Timestamp(0)
+  approvedBy       Int?      @map("approved_by")
 
-  emailStatus        String       @default("PENDING") @map("email_status") @db.VarChar(30)
-  emailAttempts      Int          @default(0) @map("email_attempts")
-  emailError         String?      @map("email_error") @db.Text
-  emailMessageId     String?      @map("email_message_id") @db.VarChar(255)
-  emailLastAttemptAt DateTime?    @map("email_last_attempt_at") @db.DateTime(0)
+  emailStatus        String    @default("PENDING") @map("email_status") @db.VarChar(30)
+  emailAttempts      Int       @default(0) @map("email_attempts")
+  emailError         String?   @map("email_error") @db.Text
+  emailMessageId     String?   @map("email_message_id") @db.VarChar(255)
+  emailLastAttemptAt DateTime? @map("email_last_attempt_at") @db.Timestamp(0)
 
-  generatedAt        DateTime     @default(now()) @map("generated_at") @db.DateTime(0)
-  emailedAt          DateTime?    @map("emailed_at") @db.DateTime(0)
+  generatedAt DateTime  @default(now()) @map("generated_at") @db.Timestamp(0)
+  emailedAt   DateTime? @map("emailed_at") @db.Timestamp(0)
 
-  registration       Registration @relation(fields: [registrationId], references: [registrationId], onDelete: Restrict)
+  registration Registration @relation(fields: [registrationId], references: [registrationId], onDelete: Restrict)
 
   @@map("certificates")
 }
 
 // 6. FEEDBACK QUESTIONS
 model FeedbackQuestion {
-  questionId   Int        @id @default(autoincrement()) @map("question_id")
-  workshopId   Int        @map("workshop_id")
-  questionText String     @map("question_text") @db.VarChar(500)
-  category     String     @default("General") @db.VarChar(100)
-  displayOrder Int        @default(1) @map("display_order")
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt    DateTime   @updatedAt @map("updated_at") @db.DateTime(0)
+  questionId   Int      @id @default(autoincrement()) @map("question_id")
+  workshopId   Int      @map("workshop_id")
+  questionText String   @map("question_text") @db.VarChar(500)
+  category     String   @default("General") @db.VarChar(100)
+  displayOrder Int      @default(1) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  workshop     Workshop   @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
-  feedbacks    Feedback[]
+  workshop  Workshop   @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
+  feedbacks Feedback[]
 
   @@index([workshopId, isActive, displayOrder])
   @@map("feedback_questions")
 }
 
-// 7. FEEDBACK SUBMISSIONS (one per student per workshop)
+// 7. FEEDBACK SUBMISSIONS
 model FeedbackSubmission {
-  submissionId Int        @id @default(autoincrement()) @map("submission_id")
-  userId       Int        @map("user_id")
-  workshopId   Int        @map("workshop_id")
-  remarks      String?    @db.Text
-  submittedAt  DateTime   @default(now()) @map("submitted_at") @db.DateTime(0)
+  submissionId Int      @id @default(autoincrement()) @map("submission_id")
+  userId       Int      @map("user_id")
+  workshopId   Int      @map("workshop_id")
+  remarks      String?  @db.Text
+  submittedAt  DateTime @default(now()) @map("submitted_at") @db.Timestamp(0)
 
-  user         User       @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  workshop     Workshop   @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
-  responses    Feedback[]
+  user      User       @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  workshop  Workshop   @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
+  responses Feedback[]
 
   @@unique([userId, workshopId])
   @@index([workshopId])
   @@map("feedback_submissions")
 }
 
-// 8. FEEDBACK (individual question responses)
+// 8. FEEDBACK
 model Feedback {
-  feedbackId           Int                @id @default(autoincrement()) @map("feedback_id")
-  submissionId         Int                @map("submission_id")
-  userId               Int                @map("user_id")
-  workshopId           Int                @map("workshop_id")
-  questionId           Int                @map("question_id")
-  questionTextSnapshot String             @map("question_text_snapshot") @db.VarChar(500)
-  categorySnapshot     String?            @map("category_snapshot") @db.VarChar(100)
+  feedbackId           Int      @id @default(autoincrement()) @map("feedback_id")
+  submissionId         Int      @map("submission_id")
+  userId               Int      @map("user_id")
+  workshopId           Int      @map("workshop_id")
+  questionId           Int      @map("question_id")
+  questionTextSnapshot String   @map("question_text_snapshot") @db.VarChar(500)
+  categorySnapshot     String?  @map("category_snapshot") @db.VarChar(100)
   rating               Int
-  submittedAt          DateTime           @default(now()) @map("submitted_at") @db.DateTime(0)
+  submittedAt          DateTime @default(now()) @map("submitted_at") @db.Timestamp(0)
 
-  submission           FeedbackSubmission @relation(fields: [submissionId], references: [submissionId], onDelete: Cascade)
-  user                 User               @relation(fields: [userId], references: [userId], onDelete: Cascade)
-  workshop             Workshop           @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
-  question             FeedbackQuestion   @relation(fields: [questionId], references: [questionId], onDelete: Restrict)
+  submission FeedbackSubmission @relation(fields: [submissionId], references: [submissionId], onDelete: Cascade)
+  user       User               @relation(fields: [userId], references: [userId], onDelete: Cascade)
+  workshop   Workshop           @relation(fields: [workshopId], references: [workshopId], onDelete: Cascade)
+  question   FeedbackQuestion   @relation(fields: [questionId], references: [questionId], onDelete: Restrict)
 
   @@unique([submissionId, questionId])
   @@unique([userId, workshopId, questionId])
@@ -174,13 +172,13 @@ model Feedback {
   @@map("feedback")
 }
 
-// 8. USER ROLES
+// 9. USER ROLES
 enum UserRole {
   STUDENT
   ADMIN
 }
 
-// 9. ADMIN AUDIT LOGS
+// 10. ADMIN AUDIT LOGS
 model AdminAuditLog {
   auditId     Int      @id @default(autoincrement()) @map("audit_id")
   adminUserId Int      @map("admin_user_id")
@@ -188,9 +186,9 @@ model AdminAuditLog {
   entityType  String?  @map("entity_type") @db.VarChar(100)
   entityId    Int?     @map("entity_id")
   details     String?  @db.Text
-  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(0)
 
-  admin       User     @relation(fields: [adminUserId], references: [userId], onDelete: Restrict)
+  admin User @relation(fields: [adminUserId], references: [userId], onDelete: Restrict)
 
   @@index([adminUserId])
   @@index([createdAt])
@@ -201,6 +199,7 @@ enum RegistrationStatus {
   REGISTERED
   CANCELLED
 }
+
 enum WorkshopStatus {
   SCHEDULED
   COMPLETED
