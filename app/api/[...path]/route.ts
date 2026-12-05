@@ -28,6 +28,8 @@ import {
     getWorkshopFeedbackAnalytics,
 } from "@/server/services/feedbackService.js";
 
+export const runtime = "nodejs";
+
 type AuthUser = { userId: number; email: string };
 
 function auth(request: NextRequest) {

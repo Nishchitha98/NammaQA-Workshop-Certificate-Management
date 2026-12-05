@@ -143,8 +143,24 @@ export default function WorkshopFeedbackSection({
   };
 
   // Only show feedback section when the workshop has active questions and is eligible.
-  if (loading || !feedbackState) {
+  if (loading) {
     return null;
+  }
+
+  if (!feedbackState) {
+    return error ? (
+      <section
+        className="feedback-section-card"
+        aria-label="Workshop Feedback"
+      >
+        <div className="toast-notification error" role="alert">
+          <div className="toast-notification-content">
+            <AlertCircleIcon size={18} />
+            <span>{error}</span>
+          </div>
+        </div>
+      </section>
+    ) : null;
   }
 
   if (feedbackState.reason !== "ELIGIBLE") {

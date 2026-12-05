@@ -1,4 +1,5 @@
 import puppeteer from "puppeteer";
+import chromium from "@sparticuz/chromium";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,9 +35,15 @@ export async function generateCertificatePdf({
         ? workshopDate.toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         : String(workshopDate);
 
+    const isVercel = Boolean(process.env.VERCEL);
     const browser = await puppeteer.launch({
         headless: true,
-        args: ["--no-sandbox", "--disable-setuid-sandbox"],
+        args: isVercel
+            ? chromium.args
+            : ["--no-sandbox", "--disable-setuid-sandbox"],
+        ...(isVercel
+            ? { executablePath: await chromium.executablePath() }
+            : {}),
     });
 
     try {
