@@ -1,15 +1,18 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Workshop Completion Certificate</title>
-
   <style>
-    /* Student name font - KEEP BeauRivage */
+    @font-face {
+      font-family: "CertScript";
+      src: url("../fonts/Tangerine-Bold.ttf") format("truetype");
+      font-weight: 700;
+      font-style: normal;
+    }
+
     @font-face {
       font-family: "BeauRivage";
       src: url("../fonts/BeauRivage-Regular.ttf") format("truetype");
@@ -17,7 +20,6 @@
       font-style: normal;
     }
 
-    /* Certificate details font */
     @font-face {
       font-family: "CertSerif";
       src: url("../fonts/TimesNRMTPro.ttf") format("truetype");
@@ -54,18 +56,12 @@
       width: 297mm;
       height: 210mm;
       overflow: hidden;
-
-      background:
-        #fff url("./assets/certificate-background.png")
-        center / 100% 100% no-repeat;
-
+      background: #fff url("./assets/certificate-background.png") center / 100% 100% no-repeat;
       color: #222;
     }
 
-    /* =================================
-       HIDE ORIGINAL SAMPLE STUDENT NAME
-       ================================= */
-
+    /* White-out only the sample recipient and sample workshop sentence.
+     The original border, logo, medal, signatures and footer remain untouched. */
     .name-mask {
       position: absolute;
       left: 67mm;
@@ -73,41 +69,25 @@
       width: 163mm;
       height: 22mm;
       background: #fff;
-      z-index: 1;
     }
-
-    /* =================================
-       DYNAMIC STUDENT NAME
-       ================================= */
 
     .name {
       position: absolute;
       left: 55mm;
       top: 100mm;
-
       width: 187mm;
       height: 22mm;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       font-family: "BeauRivage", cursive;
       font-size: 19mm;
       font-weight: 400;
-
       line-height: 1;
-      letter-spacing: 0.01em;
-
-      color: #292929;
+      letter-spacing: 0.03em;
+      color: #2b2b2b;
       white-space: nowrap;
-
-      z-index: 2;
     }
-
-    /* =================================
-       HIDE ORIGINAL SAMPLE DESCRIPTION
-       ================================= */
 
     .details-mask {
       position: absolute;
@@ -116,97 +96,39 @@
       width: 207mm;
       height: 19mm;
       background: #fff;
-      z-index: 1;
     }
-
-    /* =================================
-       DYNAMIC WORKSHOP DESCRIPTION
-       ================================= */
 
     .details {
       position: absolute;
-
       left: 46mm;
       top: 128.5mm;
-
       width: 205mm;
       height: 18mm;
-
       text-align: center;
-
       font-family: "CertSerif", Georgia, "Times New Roman", serif;
-
       font-size: 4.9mm;
       line-height: 1.45;
-
       color: #2b2b2b;
-
-      z-index: 2;
     }
 
     .details strong {
       font-weight: 700;
       color: #1a1a1a;
     }
-
-    /* =================================
-       CERTIFICATE NUMBER
-       ================================= */
-
-    .certificate-number {
-      position: absolute;
-
-      top: 145mm;
-      left: 0;
-
-      width: 100%;
-
-      text-align: center;
-
-      font-family: "CertSerif", Georgia, "Times New Roman", serif;
-
-      font-size: 2.8mm;
-      color: #555;
-
-      letter-spacing: 0.03em;
-
-      z-index: 3;
-    }
-
   </style>
 </head>
 
 <body>
-
-  <main class="certificate"
-        aria-label="Workshop completion certificate">
-
-    <!-- Hide sample name from background -->
+  <main class="certificate" aria-label="Workshop completion certificate">
     <div class="name-mask"></div>
-
-    <!-- Dynamic student name -->
-    <div class="name" id="studentName">
-      {{studentName}}
-    </div>
-
-    <!-- Hide sample workshop description -->
+    <div class="name" id="studentName">{{studentName}}</div>
     <div class="details-mask"></div>
-
-    <!-- Dynamic workshop description -->
     <div class="details" id="completionText">
-      has successfully completed the
-      <strong>{{workshopName}}</strong>
-      conducted on
-      <strong>{{workshopDate}}</strong>.
+      has successfully completed the <strong>{{workshopName}}</strong>
+      conducted on <strong>{{workshopDate}}</strong>.
       We commend your commitment and hard work.
     </div>
-
-    <!-- Dynamic certificate number -->
-    <div class="certificate-number" id="certificateNumber">
-      Certificate No. {{certificateNumber}}
-    </div>
-
   </main>
-
 </body>
+
 </html>
