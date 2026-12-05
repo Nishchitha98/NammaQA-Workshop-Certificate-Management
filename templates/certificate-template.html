@@ -1,18 +1,12 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Workshop Completion Certificate</title>
-  <style>
-    @font-face {
-      font-family: "CertScript";
-      src: url("../fonts/Tangerine-Bold.ttf") format("truetype");
-      font-weight: 700;
-      font-style: normal;
-    }
 
+  <style>
     @font-face {
       font-family: "BeauRivage";
       src: url("../fonts/BeauRivage-Regular.ttf") format("truetype");
@@ -56,92 +50,124 @@
       width: 297mm;
       height: 210mm;
       overflow: hidden;
-      background: #fff url("./assets/certificate-background.png") center / 100% 100% no-repeat;
+
+      background:
+        #fff url("./assets/certificate-background.png")
+        center / 100% 100% no-repeat;
+
       color: #222;
     }
 
-    /* White-out only the sample recipient and sample workshop sentence.
-     The original border, logo, medal, signatures and footer remain untouched. */
-    .name-mask {
-      position: absolute;
-      left: 67mm;
-      top: 100mm;
-      width: 163mm;
-      height: 22mm;
-      background: #fff;
-    }
+    /* Student name */
 
     .name {
       position: absolute;
+
       left: 55mm;
-      top: 100mm;
+      top: 105mm;
+
       width: 187mm;
-      height: 22mm;
+      height: 24mm;
+
       display: flex;
       align-items: center;
       justify-content: center;
+
       font-family: "BeauRivage", cursive;
       font-size: 19mm;
       font-weight: 400;
+
       line-height: 1;
-      letter-spacing: 0.03em;
-      color: #2b2b2b;
+      letter-spacing: 0.01em;
+
+      color: #292929;
       white-space: nowrap;
     }
 
-    .details-mask {
+    /* Red underline below student name */
+
+    .name-underline {
       position: absolute;
-      left: 45mm;
-      top: 128mm;
-      width: 207mm;
-      height: 19mm;
-      background: #fff;
+
+      left: 69mm;
+      top: 135.2mm;
+
+      width: 159mm;
+      height: 0.55mm;
+
+      background: #a91d32;
     }
+
+    /* Workshop completion sentence */
 
     .details {
       position: absolute;
-      left: 46mm;
-      top: 128.5mm;
-      width: 205mm;
-      height: 18mm;
+
+      left: 39mm;
+      top: 136.5mm;
+
+      width: 219mm;
+      min-height: 17mm;
+
       text-align: center;
-      font-family: "CertSerif", Georgia, "Times New Roman", serif;
-      font-size: 4.9mm;
-      line-height: 1.45;
-      color: #2b2b2b;
+
+      font-family: "CertSerif", Georgia, serif;
+      font-size: 4.7mm;
+      line-height: 1.5;
+
+      color: #292929;
     }
 
     .details strong {
       font-weight: 700;
-      color: #1a1a1a;
+      color: #171717;
     }
+
+    /* Certificate number */
 
     .certificate-number {
       position: absolute;
-      top: 145mm;
+
+      top: 154mm;
       left: 0;
+
       width: 100%;
+
       text-align: center;
-      font-family: "CertSerif", Georgia, "Times New Roman", serif;
-      font-size: 3mm;
+
+      font-family: "CertSerif", Georgia, serif;
+      font-size: 2.8mm;
+
       color: #555;
-      letter-spacing: 0.03em;
     }
+
   </style>
 </head>
 
 <body>
-  <main class="certificate" aria-label="Workshop completion certificate">
-    <div class="name-mask"></div>
-    <div class="name" id="studentName">{{studentName}}</div>
-    <div class="details-mask"></div>
+
+  <main class="certificate"
+        aria-label="Workshop completion certificate">
+
+    <div class="name" id="studentName">
+      {{studentName}}
+    </div>
+
+    <div class="name-underline"></div>
+
     <div class="details" id="completionText">
-      has successfully completed the <strong>{{workshopName}}</strong>
-      conducted on <strong>{{workshopDate}}</strong>.
+      has successfully completed the
+      <strong>{{workshopName}}</strong>
+      conducted on
+      <strong>{{workshopDate}}</strong>.
       We commend your commitment and hard work.
     </div>
-    <div class="certificate-number" id="certificateNumber">Certificate No. {{certificateNumber}}</div>
-  </main>
-</body>
 
+    <div class="certificate-number" id="certificateNumber">
+      Certificate No. {{certificateNumber}}
+    </div>
+
+  </main>
+
+</body>
 </html>
