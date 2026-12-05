@@ -1,7 +1,7 @@
 import puppeteer from "puppeteer";
 import chromium from "@sparticuz/chromium";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -49,13 +49,16 @@ export async function generateCertificatePdf({
     try {
         const page = await browser.newPage();
         await page.setViewport({ width: 1404, height: 993, deviceScaleFactor: 1 });
-        await page.goto(`file://${templatePath}`, { waitUntil: "networkidle0" });
+        await page.goto(pathToFileURL(templatePath).href, { waitUntil: "networkidle0" });
 
         await page.evaluate(({ studentName, workshopName, workshopDate, certificateNumber }) => {
             // textContent prevents user-provided values from being interpreted as HTML.
             document.querySelector("#studentName").textContent = studentName;
-            document.querySelector("#certificateNumber").textContent =
-                `Certificate No. ${certificateNumber}`;
+            const certificateNumberElement = document.querySelector("#certificateNumber");
+            if (certificateNumberElement) {
+                certificateNumberElement.textContent =
+                    `Certificate No. ${certificateNumber}`;
+            }
             const details = document.querySelector("#completionText");
             details.replaceChildren(
                 "has successfully completed the ",
