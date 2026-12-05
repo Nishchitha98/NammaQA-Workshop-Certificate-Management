@@ -1,12 +1,15 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <title>Workshop Completion Certificate</title>
 
   <style>
+    /* Student name font - KEEP BeauRivage */
     @font-face {
       font-family: "BeauRivage";
       src: url("../fonts/BeauRivage-Regular.ttf") format("truetype");
@@ -14,6 +17,7 @@
       font-style: normal;
     }
 
+    /* Certificate details font */
     @font-face {
       font-family: "CertSerif";
       src: url("../fonts/TimesNRMTPro.ttf") format("truetype");
@@ -58,16 +62,31 @@
       color: #222;
     }
 
-    /* Student name */
+    /* =================================
+       HIDE ORIGINAL SAMPLE STUDENT NAME
+       ================================= */
+
+    .name-mask {
+      position: absolute;
+      left: 67mm;
+      top: 100mm;
+      width: 163mm;
+      height: 22mm;
+      background: #fff;
+      z-index: 1;
+    }
+
+    /* =================================
+       DYNAMIC STUDENT NAME
+       ================================= */
 
     .name {
       position: absolute;
-
       left: 55mm;
-      top: 105mm;
+      top: 100mm;
 
       width: 187mm;
-      height: 24mm;
+      height: 22mm;
 
       display: flex;
       align-items: center;
@@ -82,63 +101,76 @@
 
       color: #292929;
       white-space: nowrap;
+
+      z-index: 2;
     }
 
-    /* Red underline below student name */
+    /* =================================
+       HIDE ORIGINAL SAMPLE DESCRIPTION
+       ================================= */
 
-    .name-underline {
+    .details-mask {
       position: absolute;
-
-      left: 69mm;
-      top: 135.2mm;
-
-      width: 159mm;
-      height: 0.55mm;
-
-      background: #a91d32;
+      left: 45mm;
+      top: 128mm;
+      width: 207mm;
+      height: 19mm;
+      background: #fff;
+      z-index: 1;
     }
 
-    /* Workshop completion sentence */
+    /* =================================
+       DYNAMIC WORKSHOP DESCRIPTION
+       ================================= */
 
     .details {
       position: absolute;
 
-      left: 39mm;
-      top: 136.5mm;
+      left: 46mm;
+      top: 128.5mm;
 
-      width: 219mm;
-      min-height: 17mm;
+      width: 205mm;
+      height: 18mm;
 
       text-align: center;
 
-      font-family: "CertSerif", Georgia, serif;
-      font-size: 4.7mm;
-      line-height: 1.5;
+      font-family: "CertSerif", Georgia, "Times New Roman", serif;
 
-      color: #292929;
+      font-size: 4.9mm;
+      line-height: 1.45;
+
+      color: #2b2b2b;
+
+      z-index: 2;
     }
 
     .details strong {
       font-weight: 700;
-      color: #171717;
+      color: #1a1a1a;
     }
 
-    /* Certificate number */
+    /* =================================
+       CERTIFICATE NUMBER
+       ================================= */
 
     .certificate-number {
       position: absolute;
 
-      top: 154mm;
+      top: 145mm;
       left: 0;
 
       width: 100%;
 
       text-align: center;
 
-      font-family: "CertSerif", Georgia, serif;
-      font-size: 2.8mm;
+      font-family: "CertSerif", Georgia, "Times New Roman", serif;
 
+      font-size: 2.8mm;
       color: #555;
+
+      letter-spacing: 0.03em;
+
+      z-index: 3;
     }
 
   </style>
@@ -149,12 +181,18 @@
   <main class="certificate"
         aria-label="Workshop completion certificate">
 
+    <!-- Hide sample name from background -->
+    <div class="name-mask"></div>
+
+    <!-- Dynamic student name -->
     <div class="name" id="studentName">
       {{studentName}}
     </div>
 
-    <div class="name-underline"></div>
+    <!-- Hide sample workshop description -->
+    <div class="details-mask"></div>
 
+    <!-- Dynamic workshop description -->
     <div class="details" id="completionText">
       has successfully completed the
       <strong>{{workshopName}}</strong>
@@ -163,6 +201,7 @@
       We commend your commitment and hard work.
     </div>
 
+    <!-- Dynamic certificate number -->
     <div class="certificate-number" id="certificateNumber">
       Certificate No. {{certificateNumber}}
     </div>
