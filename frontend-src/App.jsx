@@ -4,10 +4,10 @@ import {
   Route,
   Navigate,
   useLocation,
+  useParams,
 } from "react-router-dom";
 
 import Register from "./pages/Register";
-import Workshops from "./pages/Workshops";
 import WorkshopDetails from "./pages/WorkshopDetails";
 
 import AdminLogin from "./pages/AdminLogin";
@@ -38,24 +38,32 @@ function ProtectedRoute({ children }) {
   );
 }
 
+function LegacyWorkshopRedirect() {
+  const { workshopId } = useParams();
+  const { search, hash } = useLocation();
+  return (
+    <Navigate
+      to={`/register/${workshopId}${search}${hash}`}
+      replace
+    />
+  );
+}
+
 function App() {
   return (
     <BrowserRouter>
       <Routes>
         {/* Existing student routes */}
         <Route path="/" element={<Register />} />
-
+        <Route path="/register/:workshopId" element={<Register />} />
+        <Route path="/workshops" element={<Navigate to="/" replace />} />
         <Route
-          path="/workshops"
-          element={
-            <ProtectedRoute>
-              <Workshops />
-            </ProtectedRoute>
-          }
+          path="/workshops/:workshopId"
+          element={<LegacyWorkshopRedirect />}
         />
 
         <Route
-          path="/workshops/:workshopId"
+          path="/feedback/:workshopId"
           element={
             <ProtectedRoute>
               <WorkshopDetails />

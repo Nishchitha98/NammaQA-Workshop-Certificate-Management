@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import {
   NammaQALogo,
   CheckCircleIcon,
@@ -11,31 +11,32 @@ import {
 } from "./Icons";
 
 export function PortalNavbar({ isDashboard = false }) {
-  const { pathname } = useLocation();
-
   return (
     <nav className="portal-topbar" aria-label="Portal Header">
       <div className="portal-topbar-inner">
-        <Link to={isDashboard ? "/workshops" : "/"} className="portal-brand-link">
+        <Link to="/" className="portal-brand-link">
           <NammaQALogo height={32} />
         </Link>
 
         <div className="portal-nav-links">
           {isDashboard ? (
-            <>
-              <Link
-                to="/workshops"
-                className={`portal-nav-item ${pathname.startsWith("/workshops") ? "active" : ""}`}
-              >
-                Workshops
-              </Link>
-              <div className="portal-badge">
-                <CheckCircleIcon size={14} />
-                <span>Student Dashboard</span>
-              </div>
-            </>
+            <div className="portal-badge">
+              <CheckCircleIcon size={14} />
+              <span>Student Dashboard</span>
+            </div>
           ) : (
-            <span className="portal-nav-item active">Student Registration</span>
+            <span className="portal-nav-promo">
+              Visit{" "}
+              <a
+                className="portal-nav-promo-link"
+                href="https://nammaqa.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                nammaqa.com
+              </a>{" "}
+              for more info
+            </span>
           )}
         </div>
       </div>
@@ -43,7 +44,7 @@ export function PortalNavbar({ isDashboard = false }) {
   );
 }
 
-export function PortalFooter({ isDashboard = false }) {
+export function PortalFooter() {
   return (
     <footer className="nammaqa-footer">
       <div className="nammaqa-footer-container">
@@ -128,10 +129,7 @@ export function PortalFooter({ isDashboard = false }) {
               <p className="nammaqa-footer-col-title">Explore</p>
               <ul className="nammaqa-footer-list">
                 <li>
-                  <Link
-                    to={isDashboard ? "/workshops" : "/"}
-                    className="nammaqa-footer-link"
-                  >
+                  <Link to="/" className="nammaqa-footer-link">
                     Home
                   </Link>
                 </li>

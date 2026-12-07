@@ -23,7 +23,7 @@ function AdminLogin() {
                 if (role === "ADMIN") {
                     navigate("/admin/dashboard", { replace: true });
                 } else if (role === "STUDENT") {
-                    navigate("/workshops", { replace: true });
+                    navigate("/", { replace: true });
                 }
             })
             .catch(() => {

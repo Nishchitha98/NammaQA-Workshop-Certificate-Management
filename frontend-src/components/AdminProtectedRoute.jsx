@@ -50,7 +50,7 @@ function AdminProtectedRoute({ children }) {
     }
 
     if (status === "student") {
-        return <Navigate to="/workshops" replace />;
+        return <Navigate to="/" replace />;
     }
 
     if (status === "unauthenticated") {

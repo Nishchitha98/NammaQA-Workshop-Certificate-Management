@@ -173,7 +173,7 @@ export function WorkshopCountdown({
     );
   }
 
-  if (workshopStart === null || workshopEnd === null) {
+  if (workshopStart === null) {
     return (
       <div className="workshop-countdown">
         Workshop timing is not available yet.
@@ -193,7 +193,7 @@ export function WorkshopCountdown({
     );
   }
 
-  if (now < workshopEnd) {
+  if (workshopEnd === null || now < workshopEnd) {
     return (
       <div className="workshop-countdown">
         <strong>Workshop in Progress</strong>
@@ -201,7 +201,12 @@ export function WorkshopCountdown({
     );
   }
 
-  return null;
+  return (
+    <div className="workshop-countdown">
+      <strong>Workshop session ended</strong>
+      <div>Waiting for the administrator to mark it completed.</div>
+    </div>
+  );
 }
 
 function WorkshopCard({ workshop, registered }) {

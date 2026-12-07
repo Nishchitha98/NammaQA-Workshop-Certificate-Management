@@ -235,9 +235,9 @@ function WorkshopDetails() {
       <PortalNavbar isDashboard />
 
       <main className="workshop-details-main">
-        <Link to="/workshops" className="back-to-workshops-link">
+        <Link to="/" className="back-to-workshops-link">
           <ArrowLeftIcon size={16} />
-          <span>Back to Workshops</span>
+          <span>Back to Student Portal</span>
         </Link>
 
         {loading ? (

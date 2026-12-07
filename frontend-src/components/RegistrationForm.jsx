@@ -21,7 +21,7 @@ import {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function RegistrationForm({ redirectTo = "/workshops" }) {
+function RegistrationForm({ redirectTo = "/", onComplete }) {
   const [formData, setFormData] = useState(() => ({
     fullName: "",
     email: "",
@@ -162,9 +162,21 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
       };
 
       try {
-        await api.post("/auth/register", payload);
-        setOtpSent(true);
-        setOtpMessage("OTP sent to your email.");
+        const registerResponse = await api.post("/auth/register", payload);
+        if (registerResponse.data?.emailSent === true) {
+          setOtpSent(true);
+          setOtpMessage(
+            registerResponse.data?.message || "OTP sent to your email."
+          );
+        } else {
+          const resendResponse = await api.post("/auth/resend-otp", {
+            email: trimmedEmail,
+          });
+          setOtpSent(true);
+          setOtpMessage(
+            resendResponse.data?.message || "OTP sent to your email."
+          );
+        }
       } catch (regErr) {
         const message = regErr.response?.data?.message || "";
 
@@ -319,7 +331,11 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
       }
 
       localStorage.setItem("token", token);
-      navigate(redirectTo, { replace: true });
+      if (onComplete) {
+        await onComplete();
+      } else {
+        navigate(redirectTo, { replace: true });
+      }
     } catch (err) {
       setFormError(
         err.response?.data?.message ||
