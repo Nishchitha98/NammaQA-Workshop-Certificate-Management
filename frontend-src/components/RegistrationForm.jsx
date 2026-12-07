@@ -577,16 +577,26 @@ function RegistrationForm({ redirectTo = "/workshops" }) {
             <span className="input-icon-left">
               <BookOpenIcon size={18} />
             </span>
-            <input
+            <select
               id="department"
-              type="text"
               name="department"
               value={formData.department}
               onChange={handleChange}
-              placeholder="e.g. CSE / ECE"
-              className="form-input"
+              className="form-input form-select"
               required
-            />
+            >
+              <option value="">Select department</option>
+              <option value="Artificial Intelligence & Machine Learning">Artificial Intelligence &amp; Machine Learning</option>
+              <option value="Artificial Intelligence & Robotics">Artificial Intelligence &amp; Robotics</option>
+              <option value="Civil Engineering">Civil Engineering</option>
+              <option value="Computer Science & Engineering">Computer Science &amp; Engineering</option>
+              <option value="Electronic & Communication Engineering">Electronic &amp; Communication Engineering</option>
+              <option value="Information Science and Engineering">Information Science and Engineering</option>
+              <option value="Mechanical engineering">Mechanical engineering</option>
+              <option value="Artificial Intelligence & Data Science">Artificial Intelligence &amp; Data Science</option>
+              <option value="Electrical & Electronics Engineering">Electrical &amp; Electronics Engineering</option>
+              <option value="Master of Business Administration">Master of Business Administration</option>
+            </select>
           </div>
         </div>
 
