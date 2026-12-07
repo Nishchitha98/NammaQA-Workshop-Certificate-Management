@@ -140,9 +140,16 @@ function WorkshopDetails() {
         await fetchDetails();
       }
 
-      setMessage(
-        response.data?.message || "Registration successful! You are enrolled."
-      );
+      if (response.data?.confirmationEmailSent === false) {
+        setError(
+          response.data.message ||
+            "Registration is complete, but the confirmation email could not be sent."
+        );
+      } else {
+        setMessage(
+          response.data?.message || "Registration successful! You are enrolled."
+        );
+      }
     } catch (err) {
       console.error("Registration error:", err);
 

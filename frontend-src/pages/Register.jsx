@@ -194,6 +194,7 @@ function Register() {
   const [selectedRegistration, setSelectedRegistration] = useState(null);
   const [workshopError, setWorkshopError] = useState("");
   const [registrationError, setRegistrationError] = useState("");
+  const [registrationEmailError, setRegistrationEmailError] = useState("");
   const [registeredMessage, setRegisteredMessage] = useState("");
   const [studentLoginEmail, setStudentLoginEmail] = useState("");
   const [studentLoginPassword, setStudentLoginPassword] = useState("");
@@ -319,6 +320,7 @@ function Register() {
     setAuthenticated(true);
     setCardFlipped(true);
     setRegistrationError("");
+    setRegistrationEmailError("");
 
     try {
       const response = await api.get("/registrations/my");
@@ -372,6 +374,12 @@ function Register() {
           registrationResponse.data?.message ||
             "Successfully registered for this workshop."
         );
+        if (registrationResponse.data?.confirmationEmailSent === false) {
+          setRegistrationEmailError(
+            registrationResponse.data.message ||
+              "Registration is complete, but the confirmation email could not be sent."
+          );
+        }
       } else if (!registration) {
         setRegistrationError(
           workshop
@@ -409,6 +417,7 @@ function Register() {
     if (!workshop || registeringWorkshop) return;
 
     setRegistrationError("");
+    setRegistrationEmailError("");
     setRegisteredMessage("");
 
     if (!authenticated) {
@@ -439,6 +448,12 @@ function Register() {
       setRegisteredMessage(
         response.data?.message || "Successfully registered for this workshop."
       );
+      if (response.data?.confirmationEmailSent === false) {
+        setRegistrationEmailError(
+          response.data.message ||
+            "Registration is complete, but the confirmation email could not be sent."
+        );
+      }
     } catch (error) {
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
@@ -722,6 +737,12 @@ function Register() {
                       <span>{registrationError}</span>
                     </div>
                   )}
+                  {registrationEmailError && (
+                    <div className="alert-box error" role="alert">
+                      <AlertCircleIcon size={18} />
+                      <span>{registrationEmailError}</span>
+                    </div>
+                  )}
 
                   {workshopError ? (
                     <div className="alert-box error" role="alert">
@@ -830,6 +851,7 @@ function Register() {
                               setSelectedRegistration(null);
                               setRegisteredMessage("");
                               setRegistrationError("");
+                              setRegistrationEmailError("");
                             }}
                           >
                             Browse workshops

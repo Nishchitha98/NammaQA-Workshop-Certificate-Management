@@ -1,4 +1,33 @@
 import { prisma } from "../config/prisma.js";
+import { sendWorkshopRegistrationConfirmation } from "./registrationEmailService.js";
+
+const sendRegistrationConfirmation = async (
+    registration,
+    user,
+    workshop,
+    successMessage
+) => {
+    try {
+        await sendWorkshopRegistrationConfirmation(user, workshop);
+        return {
+            confirmationEmailSent: true,
+            message: successMessage,
+        };
+    } catch (error) {
+        const reason =
+            error instanceof Error
+                ? error.message.replace(/[\r\n\t]+/g, " ").slice(0, 200)
+                : "Unknown email delivery error";
+        console.error(
+            `[RegistrationService] Confirmation email failed for registration ${registration.registrationId}: ${reason}`
+        );
+        return {
+            confirmationEmailSent: false,
+            message:
+                "Workshop registration is complete, but the confirmation email could not be sent. Please contact support.",
+        };
+    }
+};
 
 export const registerForWorkshop = async (userId, workshopId) => {
     const id = Number(workshopId);
@@ -71,11 +100,17 @@ export const registerForWorkshop = async (userId, workshopId) => {
                 certificate: true,
             },
         });
+        const confirmation = await sendRegistrationConfirmation(
+            registration,
+            user,
+            workshop,
+            "Your workshop registration has been reactivated. A confirmation email has been sent."
+        );
 
         return {
             alreadyRegistered: false,
             registration,
-            message: "Your workshop registration has been reactivated.",
+            ...confirmation,
         };
     }
 
@@ -90,11 +125,17 @@ export const registerForWorkshop = async (userId, workshopId) => {
                 certificate: true,
             },
         });
+        const confirmation = await sendRegistrationConfirmation(
+            registration,
+            user,
+            workshop,
+            "Workshop registration successful! A confirmation email has been sent."
+        );
 
         return {
             alreadyRegistered: false,
             registration,
-            message: "Workshop registration successful!",
+            ...confirmation,
         };
     } catch (error) {
         // Handle simultaneous repeated clicks safely.
