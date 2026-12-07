@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
 import api from "../services/api";
 import { PortalNavbar, PortalFooter } from "../components/PortalChrome";
@@ -56,7 +56,9 @@ function parseDescriptionContent(description) {
 
 function WorkshopDetails() {
   const { workshopId } = useParams();
+  const { pathname } = useLocation();
   const navigate = useNavigate();
+  const feedbackOnlyPage = /^\/feedbacks?\/\d+\/?$/.test(pathname);
 
   const [workshop, setWorkshop] = useState(null);
   const [registration, setRegistration] = useState(null);
@@ -235,16 +237,20 @@ function WorkshopDetails() {
       <PortalNavbar isDashboard />
 
       <main className="workshop-details-main">
-        <Link to="/" className="back-to-workshops-link">
-          <ArrowLeftIcon size={16} />
-          <span>Back to Student Portal</span>
-        </Link>
+        {!feedbackOnlyPage && (
+          <Link to="/" className="back-to-workshops-link">
+            <ArrowLeftIcon size={16} />
+            <span>Back to Student Portal</span>
+          </Link>
+        )}
 
         {loading ? (
           <div className="details-skeleton">
             <div className="skeleton-shimmer skeleton-badge" />
             <div className="skeleton-shimmer skeleton-title" style={{ height: "38px" }} />
-            <div className="skeleton-shimmer" style={{ height: "240px", borderRadius: "16px" }} />
+            {!feedbackOnlyPage && (
+              <div className="skeleton-shimmer" style={{ height: "240px", borderRadius: "16px" }} />
+            )}
             <div className="skeleton-shimmer skeleton-meta" />
           </div>
         ) : !workshop ? (
@@ -255,102 +261,105 @@ function WorkshopDetails() {
             </p>
           </div>
         ) : (
-          <div className="workshop-details-container fade-in">
-            {/* Pills */}
-            <div className="workshop-pills-row">
-              <span className="pill pill-yellow">Workshop</span>
-              <span className="pill pill-green">Mode: Offline</span>
-              {isRegistered ? (
-                <span className="pill pill-enrolled">
-                  <CheckCircleIcon size={12} />
-                  Enrolled
-                </span>
-              ) : (
-                <span className={`pill ${isPast ? "pill-neutral" : "pill-navy"}`}>
-                  {isPast ? "Past" : "Upcoming"}
-                </span>
-              )}
-            </div>
+          <div
+            className={`workshop-details-container fade-in${feedbackOnlyPage ? " feedback-only-page" : ""}`}
+          >
+            {!feedbackOnlyPage && (
+              <div className="workshop-pills-row">
+                <span className="pill pill-yellow">Workshop</span>
+                <span className="pill pill-green">Mode: Offline</span>
+                {isRegistered ? (
+                  <span className="pill pill-enrolled">
+                    <CheckCircleIcon size={12} />
+                    Enrolled
+                  </span>
+                ) : (
+                  <span className={`pill ${isPast ? "pill-neutral" : "pill-navy"}`}>
+                    {isPast ? "Past" : "Upcoming"}
+                  </span>
+                )}
+              </div>
+            )}
 
-            {/* Large Workshop Title */}
             <h1 className="workshop-details-title">{workshop.workshopName}</h1>
 
-            {/* Workshop Poster Banner */}
-            <div className="workshop-details-poster">
-              <div className="poster-header-row">
-                <span className="poster-tag">
-                  HANDS-ON WORKSHOP &middot; {workshop.organizer || "NAMMAQA"}
-                </span>
-              </div>
+            {!feedbackOnlyPage && (
+              <>
+                <div className="workshop-details-poster">
+                  <div className="poster-header-row">
+                    <span className="poster-tag">
+                      HANDS-ON WORKSHOP &middot; {workshop.organizer || "NAMMAQA"}
+                    </span>
+                  </div>
 
-              <h2 className="poster-headline">{workshop.workshopName}</h2>
-            </div>
-
-            {/* Warm Beige WHEN / WHERE / ORGANIZER Info Box */}
-            <div className="details-info-box">
-              <div className="details-info-group">
-                <span className="details-info-label">WHEN</span>
-                <div className="details-info-value">
-                  <CalendarIcon size={16} />
-                  <span>
-                    {formatDate(workshop.workshopDate)} &middot;{" "}
-                    {formatTime(workshop.startTime)}
-                    {workshop.endTime && ` – ${formatTime(workshop.endTime)}`}
-                  </span>
+                  <h2 className="poster-headline">{workshop.workshopName}</h2>
                 </div>
-              </div>
 
-              <div className="details-info-group">
-                <span className="details-info-label">WHERE</span>
-                <div className="details-info-value">
-                  <MapPinIcon size={16} />
-                  <span>{workshop.venue || "Venue to be announced"}</span>
-                </div>
-              </div>
+                <div className="details-info-box">
+                  <div className="details-info-group">
+                    <span className="details-info-label">WHEN</span>
+                    <div className="details-info-value">
+                      <CalendarIcon size={16} />
+                      <span>
+                        {formatDate(workshop.workshopDate)} &middot;{" "}
+                        {formatTime(workshop.startTime)}
+                        {workshop.endTime && ` – ${formatTime(workshop.endTime)}`}
+                      </span>
+                    </div>
+                  </div>
 
-              <div className="details-info-row-2col">
-                <div className="details-info-group">
-                  <span className="details-info-label">ORGANIZER</span>
-                  <div className="details-info-value">
-                    <UsersIcon size={16} />
-                    <span>{workshop.organizer || "NammaQA"}</span>
+                  <div className="details-info-group">
+                    <span className="details-info-label">WHERE</span>
+                    <div className="details-info-value">
+                      <MapPinIcon size={16} />
+                      <span>{workshop.venue || "Venue to be announced"}</span>
+                    </div>
+                  </div>
+
+                  <div className="details-info-row-2col">
+                    <div className="details-info-group">
+                      <span className="details-info-label">ORGANIZER</span>
+                      <div className="details-info-value">
+                        <UsersIcon size={16} />
+                        <span>{workshop.organizer || "NammaQA"}</span>
+                      </div>
+                    </div>
+
+                    <div className="details-info-group">
+                      <span className="details-info-label">MODE</span>
+                      <div className="details-info-value">
+                        <span>Offline</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                <div className="details-info-group">
-                  <span className="details-info-label">MODE</span>
-                  <div className="details-info-value">
-                    <span>Offline</span>
-                  </div>
+                <div className="details-description-section">
+                  {paragraphs.map((para, idx) => (
+                    <p key={idx} className="details-paragraph">
+                      {para}
+                    </p>
+                  ))}
+
+                  {bullets.length > 0 && (
+                    <div className="details-explore-block">
+                      <h3>What you&apos;ll explore:</h3>
+                      <ul className="details-explore-list">
+                        {bullets.map((item, idx) => (
+                          <li key={idx}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <p className="details-organizer-signoff">
+                    Organised by {workshop.organizer || "NammaQA"}
+                  </p>
                 </div>
-              </div>
-            </div>
 
-            {/* Description & What you'll explore */}
-            <div className="details-description-section">
-              {paragraphs.map((para, idx) => (
-                <p key={idx} className="details-paragraph">
-                  {para}
-                </p>
-              ))}
-
-              {bullets.length > 0 && (
-                <div className="details-explore-block">
-                  <h3>What you&apos;ll explore:</h3>
-                  <ul className="details-explore-list">
-                    {bullets.map((item, idx) => (
-                      <li key={idx}>{item}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <p className="details-organizer-signoff">
-                Organised by {workshop.organizer || "NammaQA"}
-              </p>
-            </div>
-
-            <hr className="details-divider" />
+                <hr className="details-divider" />
+              </>
+            )}
 
             {/* Toasts */}
             {message && (
@@ -388,54 +397,54 @@ function WorkshopDetails() {
             )}
 
             {/* Below Details: Register Button, Timer, Certificate Availability */}
-            <section className="details-action-section" aria-label="Workshop Registration and Certificate">
-              {workshop.status === "COMPLETED" ? (
-                <div className="details-register-cta-row">
-                  <button
-                    type="button"
-                    className="btn-register-details"
-                    disabled
-                  >
-                    Registration Closed
-                  </button>
-                </div>
-              ) : isRegistered ? (
-                <div className="details-registered-panel">
-                  <div className="details-registered-status">
-                    <CheckCircleIcon size={20} />
-                    <span>Already Registered for this Workshop</span>
+            {!feedbackOnlyPage && (
+              <section className="details-action-section" aria-label="Workshop Registration and Certificate">
+                {workshop.status === "COMPLETED" ? (
+                  <div className="details-register-cta-row">
+                    <button
+                      type="button"
+                      className="btn-register-details"
+                      disabled
+                    >
+                      Registration Closed
+                    </button>
                   </div>
+                ) : isRegistered ? (
+                  <div className="details-registered-panel">
+                    <div className="details-registered-status">
+                      <CheckCircleIcon size={20} />
+                      <span>Already Registered for this Workshop</span>
+                    </div>
 
-                  <WorkshopCountdown
-                    workshop={workshop}
-                  />
-                </div>
-              ) : (
-                <div className="details-register-cta-row">
-                  <button
-                    type="button"
-                    className="btn-register-details"
-                    onClick={handleRegister}
-                    disabled={registering}
-                  >
-                    {registering ? (
-                      <>
-                        <Spinner size={18} />
-                        <span>Registering...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Register Now</span>
-                        <ArrowRightIcon size={16} />
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
-            </section>
+                    <WorkshopCountdown workshop={workshop} />
+                  </div>
+                ) : (
+                  <div className="details-register-cta-row">
+                    <button
+                      type="button"
+                      className="btn-register-details"
+                      onClick={handleRegister}
+                      disabled={registering}
+                    >
+                      {registering ? (
+                        <>
+                          <Spinner size={18} />
+                          <span>Registering...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Register Now</span>
+                          <ArrowRightIcon size={16} />
+                        </>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </section>
+            )}
 
             {/* Student Workshop Feedback Section */}
-            <div id="feedback">
+            <div id="feedback" className={feedbackOnlyPage ? "feedback-only-section" : undefined}>
               <WorkshopFeedbackSection
                 workshopId={workshop.workshopId}
                 isRegistered={isRegistered}

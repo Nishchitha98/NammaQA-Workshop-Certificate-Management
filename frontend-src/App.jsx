@@ -63,6 +63,14 @@ function App() {
         />
 
         <Route
+          path="/feedbacks/:workshopId"
+          element={
+            <ProtectedRoute>
+              <WorkshopDetails />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/feedback/:workshopId"
           element={
             <ProtectedRoute>

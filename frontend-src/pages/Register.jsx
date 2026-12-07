@@ -6,9 +6,9 @@ import { PortalNavbar, PortalFooter } from "../components/PortalChrome";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
-  CalendarIcon,
   CheckCircleIcon,
-  MapPinIcon,
+  LockIcon,
+  MailIcon,
   SocialFacebookIcon,
   SocialInstagramIcon,
   SocialLinkedInIcon,
@@ -16,11 +16,35 @@ import {
   Spinner,
   UsersIcon,
 } from "../components/Icons";
-import {
-  formatDate,
-  formatTime,
-  WorkshopCountdown,
-} from "../components/WorkshopCard";
+import { WorkshopCountdown } from "../components/WorkshopCard";
+
+function formatWorkshopDate(value) {
+  if (!value) return "Date not available";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Date not available";
+
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function formatWorkshopTime(value) {
+  if (!value) return "Time not specified";
+
+  const time = new Date(value);
+  if (Number.isNaN(time.getTime())) return "Time not specified";
+
+  return time.toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  });
+}
 
 function WorkshopNotifySection() {
   return (
@@ -120,12 +144,42 @@ function WorkshopSocialSection() {
   );
 }
 
+function WorkshopInfoRows({ workshop }) {
+  return (
+    <div className="workshop-info-rows">
+      <div className="workshop-info-item">
+        <span className="workshop-info-label">When</span>
+        <span className="workshop-info-value">
+          {formatWorkshopDate(workshop.workshopDate)} ·{" "}
+          {formatWorkshopTime(workshop.startTime)}
+          {workshop.endTime && ` – ${formatWorkshopTime(workshop.endTime)}`}
+        </span>
+      </div>
+      <div className="workshop-info-item">
+        <span className="workshop-info-label">Where</span>
+        <span className="workshop-info-value">
+          {workshop.venue || "Venue to be announced"}
+        </span>
+      </div>
+      <div className="workshop-info-item">
+        <span className="workshop-info-label">Mode</span>
+        <span className="workshop-info-value">{workshop.mode || "Offline"}</span>
+      </div>
+    </div>
+  );
+}
+
 function Register() {
   const navigate = useNavigate();
   const location = useLocation();
   const { workshopId: routeWorkshopId } = useParams();
+  const feedbackReturnPath =
+    typeof location.state?.from === "string" &&
+    /^\/feedbacks?\/\d+(?:[?#].*)?$/.test(location.state.from)
+      ? location.state.from
+      : null;
   const redirectedWorkshopId = location.state?.from?.match(
-    /^\/(?:workshops|feedback)\/(\d+)/
+    /^\/(?:workshops|feedbacks?)\/(\d+)/
   )?.[1];
   const requestedWorkshopId = routeWorkshopId || redirectedWorkshopId || null;
 
@@ -141,6 +195,10 @@ function Register() {
   const [workshopError, setWorkshopError] = useState("");
   const [registrationError, setRegistrationError] = useState("");
   const [registeredMessage, setRegisteredMessage] = useState("");
+  const [studentLoginEmail, setStudentLoginEmail] = useState("");
+  const [studentLoginPassword, setStudentLoginPassword] = useState("");
+  const [studentLoginError, setStudentLoginError] = useState("");
+  const [signingIn, setSigningIn] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -267,17 +325,31 @@ function Register() {
       const studentRegistrations = response.data?.registrations || [];
       setRegistrations(studentRegistrations);
 
-      if (!requestedWorkshopId) return;
+      let registrationWorkshopId = requestedWorkshopId;
+      if (!registrationWorkshopId) {
+        const scheduledWorkshops = workshops.filter(
+          (item) => item.status === "SCHEDULED"
+        );
+        if (scheduledWorkshops.length !== 1) {
+          setRegistrationError(
+            scheduledWorkshops.length === 0
+              ? "No scheduled workshop is currently available for registration."
+              : "Open the selected workshop's registration page to register."
+          );
+          return;
+        }
+        registrationWorkshopId = String(scheduledWorkshops[0].workshopId);
+      }
 
       let workshop = workshops.find(
-        (item) => Number(item.workshopId) === Number(requestedWorkshopId)
+        (item) => Number(item.workshopId) === Number(registrationWorkshopId)
       );
       if (!workshop) {
         const workshopResponse = await api.get("/workshops");
         const latestWorkshops = workshopResponse.data?.workshops || [];
         setWorkshops(latestWorkshops);
         workshop = latestWorkshops.find(
-          (item) => Number(item.workshopId) === Number(requestedWorkshopId)
+          (item) => Number(item.workshopId) === Number(registrationWorkshopId)
         );
       }
       if (workshop) setSelectedWorkshop(workshop);
@@ -285,12 +357,12 @@ function Register() {
       let registration = studentRegistrations.find(
         (item) =>
           item.status === "REGISTERED" &&
-          Number(item.workshopId) === Number(requestedWorkshopId)
+          Number(item.workshopId) === Number(registrationWorkshopId)
       );
 
       if (!registration && workshop?.status === "SCHEDULED") {
         const registrationResponse = await api.post(
-          `/workshops/${requestedWorkshopId}/register`
+          `/workshops/${registrationWorkshopId}/register`
         );
         registration = registrationResponse.data?.registration;
         if (!registration) {
@@ -386,6 +458,35 @@ function Register() {
 
   const handleAccountRegistration = async () => {
     await handleRegistrationComplete();
+  };
+
+  const handleStudentLogin = async (event) => {
+    event.preventDefault();
+    setStudentLoginError("");
+    setSigningIn(true);
+
+    try {
+      const response = await api.post("/auth/login", {
+        email: studentLoginEmail.trim(),
+        password: studentLoginPassword,
+      });
+      const token = response.data?.token;
+
+      if (response.data?.user?.role !== "STUDENT" || !token) {
+        throw new Error("Please sign in with your student account.");
+      }
+
+      localStorage.setItem("token", token);
+      navigate(feedbackReturnPath, { replace: true });
+    } catch (error) {
+      setStudentLoginError(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to sign in. Please check your credentials and try again."
+      );
+    } finally {
+      setSigningIn(false);
+    }
   };
 
   const selectedIsRegistered =
@@ -493,10 +594,102 @@ function Register() {
                   className="register-card-face register-card-front auth-card"
                   aria-hidden={cardFlipped}
                 >
-                  <RegistrationForm
-                    redirectTo="/"
-                    onComplete={handleAccountRegistration}
-                  />
+                  {feedbackReturnPath ? (
+                    <form
+                      onSubmit={handleStudentLogin}
+                      className="fade-in"
+                    >
+                      <div className="auth-header">
+                        <h2>Sign in to give feedback</h2>
+                        <p>
+                          Sign in to submit your workshop feedback and access
+                          your certificate.
+                        </p>
+                      </div>
+
+                      <div className="form-group">
+                        <label
+                          htmlFor="feedback-login-email"
+                          className="form-label"
+                        >
+                          Email Address
+                        </label>
+                        <div className="input-wrapper">
+                          <span className="input-icon-left">
+                            <MailIcon size={18} />
+                          </span>
+                          <input
+                            id="feedback-login-email"
+                            type="email"
+                            value={studentLoginEmail}
+                            onChange={(event) =>
+                              setStudentLoginEmail(event.target.value)
+                            }
+                            placeholder="student@college.edu"
+                            className="form-input"
+                            autoComplete="email"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      <div className="form-group">
+                        <label
+                          htmlFor="feedback-login-password"
+                          className="form-label"
+                        >
+                          Password
+                        </label>
+                        <div className="input-wrapper">
+                          <span className="input-icon-left">
+                            <LockIcon size={18} />
+                          </span>
+                          <input
+                            id="feedback-login-password"
+                            type="password"
+                            value={studentLoginPassword}
+                            onChange={(event) =>
+                              setStudentLoginPassword(event.target.value)
+                            }
+                            placeholder="Enter your password"
+                            className="form-input"
+                            autoComplete="current-password"
+                            required
+                          />
+                        </div>
+                      </div>
+
+                      {studentLoginError && (
+                        <div className="alert-box error" role="alert">
+                          <AlertCircleIcon size={18} />
+                          <span>{studentLoginError}</span>
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="btn-primary"
+                        disabled={signingIn}
+                      >
+                        {signingIn ? (
+                          <>
+                            <Spinner size={18} />
+                            <span>Signing in...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>Sign in and continue</span>
+                            <ArrowRightIcon size={16} />
+                          </>
+                        )}
+                      </button>
+                    </form>
+                  ) : (
+                    <RegistrationForm
+                      redirectTo="/"
+                      onComplete={handleAccountRegistration}
+                    />
+                  )}
                 </div>
 
                 <section
@@ -504,20 +697,24 @@ function Register() {
                   aria-labelledby="student-workshop-title"
                   aria-hidden={!cardFlipped}
                 >
-                  <div className="auth-header">
-                    <h2 id="student-workshop-title">
-                      {selectedWorkshop
-                        ? selectedWorkshop.workshopName
-                        : "Scheduled workshops"}
-                    </h2>
-                    {selectedWorkshop && !selectedIsScheduledWorkshop && (
+                  <h2
+                    id="student-workshop-title"
+                    className="register-selected-workshop-title"
+                  >
+                    {selectedWorkshop?.workshopName ||
+                      scheduledWorkshops[0]?.workshopName ||
+                      ""}
+                  </h2>
+
+                  {selectedWorkshop && !selectedIsScheduledWorkshop && (
+                    <div className="auth-header">
                       <p>
                         {selectedIsRegistered
                           ? "You are registered. Keep this page for workshop updates."
                           : "Review the workshop details and register to join."}
                       </p>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {registrationError && !selectedIsScheduledWorkshop && (
                     <div className="alert-box error" role="alert">
@@ -533,40 +730,23 @@ function Register() {
                     </div>
                   ) : selectedWorkshop ? (
                     <>
-                      <div className="registered-workshop-meta">
-                        <p>
-                          <CalendarIcon size={16} />
-                          <span>
-                            {formatDate(selectedWorkshop.workshopDate)} ·{" "}
-                            {formatTime(selectedWorkshop.startTime)}
-                            {selectedWorkshop.endTime &&
-                              ` – ${formatTime(selectedWorkshop.endTime)}`}
-                          </span>
-                        </p>
-                        {(selectedWorkshop.venue ||
-                          !selectedIsScheduledWorkshop) && (
-                          <p>
-                            <MapPinIcon size={16} />
-                            <span>
-                              {selectedWorkshop.venue || "Venue to be announced"}
-                            </span>
-                          </p>
-                        )}
-                        {selectedWorkshop.status &&
-                          !selectedIsScheduledWorkshop && (
-                          <p>
-                            <span>Status: {selectedWorkshop.status}</span>
-                          </p>
-                        )}
-                        {!selectedIsScheduledWorkshop && (
+                      <WorkshopInfoRows workshop={selectedWorkshop} />
+
+                      {!selectedIsScheduledWorkshop && (
+                        <div className="registered-workshop-meta">
+                          {selectedWorkshop.status && (
+                            <p>
+                              <span>Status: {selectedWorkshop.status}</span>
+                            </p>
+                          )}
                           <p>
                             <UsersIcon size={16} />
                             <span>
                               {selectedWorkshop.organizer || "NammaQA"}
                             </span>
                           </p>
-                        )}
-                      </div>
+                        </div>
+                      )}
 
                       {selectedWorkshop.description && (
                         <p className="registered-workshop-description">
@@ -635,7 +815,7 @@ function Register() {
                             selectedWorkshop.status === "COMPLETED" && (
                               <Link
                                 className="btn-register-details"
-                                to={`/feedback/${selectedWorkshop.workshopId}#feedback`}
+                                to={`/feedbacks/${selectedWorkshop.workshopId}#feedback`}
                               >
                                 Feedback and certificate
                                 <ArrowRightIcon size={16} />
@@ -665,19 +845,13 @@ function Register() {
                         <p>No scheduled workshops are currently available.</p>
                       ) : (
                         <>
-                          {scheduledWorkshops.map((workshop) => (
+                          {scheduledWorkshops.map((workshop, index) => (
                             <article
                               className="register-workshop-option"
                               key={workshop.workshopId}
                             >
-                              <h3>{workshop.workshopName}</h3>
-                              <p>
-                                {formatDate(workshop.workshopDate)} ·{" "}
-                                {formatTime(workshop.startTime)}
-                                {workshop.endTime &&
-                                  ` – ${formatTime(workshop.endTime)}`}
-                              </p>
-                              {workshop.venue && <p>{workshop.venue}</p>}
+                              {index > 0 && <h3>{workshop.workshopName}</h3>}
+                              <WorkshopInfoRows workshop={workshop} />
                               {workshop.description && (
                                 <p className="registered-workshop-description">
                                   {workshop.description}

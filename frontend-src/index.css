@@ -593,6 +593,16 @@ h6,
   width: 100%;
 }
 
+.register-selected-workshop-title {
+  margin: 0 0 16px;
+  color: var(--navy-primary);
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
 .auth-card {
   background: var(--bg-primary);
   border: 1px solid var(--border-soft);
@@ -635,16 +645,6 @@ h6,
 .register-workshop-picker {
   display: grid;
   gap: 14px;
-  max-height: 70vh;
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.register-workshop-option {
-  padding: 16px;
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-lg);
-  background: var(--bg-primary);
 }
 
 .register-workshop-option h3 {
@@ -679,6 +679,31 @@ h6,
   display: grid;
   gap: 10px;
   margin: 18px 0;
+}
+
+.workshop-info-rows {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.workshop-info-item {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.workshop-info-label {
+  color: var(--navy-primary);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.workshop-info-value {
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .registered-workshop-meta p,
@@ -1750,6 +1775,14 @@ h6,
   line-height: 1.18;
   letter-spacing: -0.025em;
   margin: 14px 0 24px;
+}
+
+.feedback-only-page .workshop-details-title {
+  margin: 0 0 20px;
+}
+
+.feedback-only-page .feedback-section-card {
+  margin-top: 0;
 }
 
 .workshop-details-poster {

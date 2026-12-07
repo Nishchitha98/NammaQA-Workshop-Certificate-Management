@@ -55,6 +55,10 @@ export const registerForWorkshop = async (userId, workshopId) => {
         };
     }
 
+    if (workshop.status !== "SCHEDULED") {
+        throw new Error("WORKSHOP_NOT_SCHEDULED");
+    }
+
     if (existing && existing.status === "CANCELLED") {
         const registration = await prisma.registration.update({
             where: { registrationId: existing.registrationId },

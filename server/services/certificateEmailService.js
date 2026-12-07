@@ -221,7 +221,7 @@ const deliverCertificateEmail = async (certificateId, allowedStatuses) => {
                 workshopName: workshop.workshopName,
                 workshopDate: workshop.workshopDate,
                 feedbackUrl: getApplicationUrl(
-                    `/feedback/${encodeURIComponent(String(workshop.workshopId))}#feedback`
+                    `/feedbacks/${encodeURIComponent(String(workshop.workshopId))}#feedback`
                 ),
             }),
         );

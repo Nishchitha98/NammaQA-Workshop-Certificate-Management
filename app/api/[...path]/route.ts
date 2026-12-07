@@ -93,6 +93,7 @@ function errorResponse(error: unknown) {
         INVALID_JSON_BODY: 400,
         INVALID_REGISTRATION_ID: 400,
         REGISTRATION_NOT_FOUND: 404,
+        WORKSHOP_NOT_SCHEDULED: 409,
         WORKSHOP_TIME_UNAVAILABLE: 400,
         WORKSHOP_NOT_COMPLETED: 403,
         FEEDBACK_REQUIRED: 403,
@@ -108,7 +109,10 @@ function errorResponse(error: unknown) {
         ACCOUNT_EXISTS: 409,
         EMAIL_NOT_VERIFIED: 409,
     };
-    return json({ success: false, message }, statusMap[message] || 500);
+    const responseMessage = message === "WORKSHOP_NOT_SCHEDULED"
+        ? "This workshop is no longer accepting registrations."
+        : message;
+    return json({ success: false, message: responseMessage }, statusMap[message] || 500);
 }
 
 async function body(request: NextRequest) {
