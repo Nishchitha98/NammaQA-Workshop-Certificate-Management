@@ -57,29 +57,34 @@ const workshopSocialLinks = [
   {
     name: "Instagram",
     href: "https://www.instagram.com/nammaqa",
+    username: "@nammaqa",
     Icon: SocialInstagramIcon,
     platform: "instagram",
   },
   {
     name: "YouTube",
     href: "https://www.youtube.com/@NammaQA",
+    username: "@NammaQA",
     Icon: SocialYouTubeIcon,
     platform: "youtube",
   },
   {
     name: "Threads",
     href: "https://www.threads.net/@nammaqa",
+    username: "@nammaqa",
     platform: "threads",
   },
   {
     name: "LinkedIn",
     href: "https://www.linkedin.com/company/nammaqa",
+    username: "nammaqa",
     Icon: SocialLinkedInIcon,
     platform: "linkedin",
   },
   {
     name: "Facebook",
     href: "https://www.facebook.com/nammaqa",
+    username: "nammaqa",
     Icon: SocialFacebookIcon,
     platform: "facebook",
   },
@@ -91,40 +96,27 @@ function WorkshopSocialSection() {
       <h3>Follow us for recent posts</h3>
       <p>Stay connected with NammaQA across our social channels.</p>
       <div className="workshop-social-list">
-        {workshopSocialLinks.map(({ name, href, Icon, platform }) => (
-          <a
-            className="workshop-social-row"
-            href={href}
-            key={name}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className={`workshop-social-icon ${platform}`}>
-              {Icon ? <Icon size={24} /> : <span aria-hidden="true">@</span>}
-            </span>
-            <span className="workshop-social-copy">
-              <span className="workshop-social-name">{name}</span>
-              <span className="workshop-social-link-text">
-                Follow NammaQA on {name}
+        {workshopSocialLinks.map(
+          ({ name, href, username, Icon, platform }) => (
+            <a
+              className="workshop-social-row"
+              href={href}
+              key={name}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className={`workshop-social-icon ${platform}`}>
+                {Icon ? <Icon size={24} /> : <span aria-hidden="true">@</span>}
               </span>
-            </span>
-          </a>
-        ))}
+              <span className="workshop-social-copy">
+                <span className="workshop-social-name">{name}</span>
+                <span className="workshop-social-link-text">{username}</span>
+              </span>
+            </a>
+          )
+        )}
       </div>
     </section>
-  );
-}
-
-function isAiMlWorkshop(workshop) {
-  const name = String(workshop?.workshopName || "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-
-  return (
-    (name.includes("artificial intelligence") &&
-      name.includes("machine learning")) ||
-    (/\bai\b/.test(name) && /\bml\b/.test(name))
   );
 }
 
@@ -231,27 +223,21 @@ function Register() {
               Number(workshop.workshopId) === Number(requestedWorkshopId)
           )
         : null;
-      const aiMlWorkshop = workshopList.find(isAiMlWorkshop) || null;
       const initialRegistration = requestedWorkshopId
         ? requestedRegistration
-        : aiMlWorkshop
-          ? registeredWorkshops.find(
-              (registration) =>
-                Number(registration.workshopId) ===
-                Number(aiMlWorkshop.workshopId)
-            ) || null
-          : registeredWorkshops[0] || null;
+        : null;
 
-      if (!requestedWorkshopId && aiMlWorkshop) {
-        setSelectedWorkshop(aiMlWorkshop);
-        setSelectedRegistration(initialRegistration);
-      } else if (initialRegistration) {
+      if (initialRegistration) {
         setSelectedRegistration(initialRegistration);
         setSelectedWorkshop(
           initialRegistration.workshop || requestedWorkshop || null
         );
       } else if (requestedWorkshop) {
         setSelectedWorkshop(requestedWorkshop);
+        setSelectedRegistration(null);
+      } else {
+        setSelectedWorkshop(null);
+        setSelectedRegistration(null);
       }
 
       setCardFlipped(hasSession);
@@ -404,7 +390,11 @@ function Register() {
 
   const selectedIsRegistered =
     selectedRegistration?.status === "REGISTERED";
-  const selectedIsAiMlWorkshop = isAiMlWorkshop(selectedWorkshop);
+  const selectedIsScheduledWorkshop =
+    selectedWorkshop?.status === "SCHEDULED";
+  const scheduledWorkshops = workshops.filter(
+    (workshop) => workshop.status === "SCHEDULED"
+  );
 
   if (checkingSession) {
     return (
@@ -425,12 +415,16 @@ function Register() {
       <main className="register-split-wrapper">
         <div className="register-split-container">
           <div className="register-pitch">
-            <h1 className="pitch-headline">
-              Transform your skills into a{" "}
-              <span className="headline-underline">
-                career you&apos;ll be proud of
-              </span>
-            </h1>
+           <h1 className="pitch-headline">
+  <span>
+    Transform Your Skills Into a
+    <span className="pitch-headline-highlight"> Career </span>
+    <span className="pitch-headline-highlight">
+      You&apos;ll Be Proud Of
+    </span>
+  </span>
+</h1>
+<br></br>
             <p className="pitch-subtitle">
               Learn in-demand tech skills through hands-on workshops, live
               sessions, and mentorship designed to make you industry-ready from
@@ -514,20 +508,18 @@ function Register() {
                     <h2 id="student-workshop-title">
                       {selectedWorkshop
                         ? selectedWorkshop.workshopName
-                        : "Choose a workshop"}
+                        : "Scheduled workshops"}
                     </h2>
-                    {selectedIsAiMlWorkshop ? null : (
+                    {selectedWorkshop && !selectedIsScheduledWorkshop && (
                       <p>
-                        {selectedWorkshop
-                          ? selectedIsRegistered
-                            ? "You are registered. Keep this page for workshop updates."
-                            : "Review the workshop details and register to join."
-                          : "AI and machine learning workshop details."}
+                        {selectedIsRegistered
+                          ? "You are registered. Keep this page for workshop updates."
+                          : "Review the workshop details and register to join."}
                       </p>
                     )}
                   </div>
 
-                  {registrationError && !selectedIsAiMlWorkshop && (
+                  {registrationError && !selectedIsScheduledWorkshop && (
                     <div className="alert-box error" role="alert">
                       <AlertCircleIcon size={18} />
                       <span>{registrationError}</span>
@@ -551,7 +543,8 @@ function Register() {
                               ` – ${formatTime(selectedWorkshop.endTime)}`}
                           </span>
                         </p>
-                        {(selectedWorkshop.venue || !selectedIsAiMlWorkshop) && (
+                        {(selectedWorkshop.venue ||
+                          !selectedIsScheduledWorkshop) && (
                           <p>
                             <MapPinIcon size={16} />
                             <span>
@@ -559,12 +552,13 @@ function Register() {
                             </span>
                           </p>
                         )}
-                        {selectedWorkshop.status && !selectedIsAiMlWorkshop && (
+                        {selectedWorkshop.status &&
+                          !selectedIsScheduledWorkshop && (
                           <p>
                             <span>Status: {selectedWorkshop.status}</span>
                           </p>
                         )}
-                        {!selectedIsAiMlWorkshop && (
+                        {!selectedIsScheduledWorkshop && (
                           <p>
                             <UsersIcon size={16} />
                             <span>
@@ -580,7 +574,7 @@ function Register() {
                         </p>
                       )}
 
-                      {selectedIsAiMlWorkshop && (
+                      {selectedIsScheduledWorkshop && (
                         <p className="registered-workshop-organizer">
                           Organized by {selectedWorkshop.organizer || "NammaQA"}
                         </p>
@@ -594,12 +588,14 @@ function Register() {
                         <WorkshopCountdown workshop={selectedWorkshop} />
                       )}
 
-                      {selectedIsAiMlWorkshop && (
+                      {selectedIsScheduledWorkshop && (
                         <WorkshopNotifySection />
                       )}
-                      {selectedIsAiMlWorkshop && <WorkshopSocialSection />}
+                      {selectedIsScheduledWorkshop && (
+                        <WorkshopSocialSection />
+                      )}
 
-                      {!selectedIsAiMlWorkshop && (
+                      {!selectedIsScheduledWorkshop && (
                         <>
                           {selectedIsRegistered ? (
                             <div className="registered-workshop-status">
@@ -665,11 +661,11 @@ function Register() {
                     <div className="register-workshop-picker">
                       {loadingWorkshops ? (
                         <p role="status">Loading workshops...</p>
-                      ) : !workshops.some(isAiMlWorkshop) ? (
-                        <p>The AI and machine learning workshop is not currently available.</p>
+                      ) : scheduledWorkshops.length === 0 ? (
+                        <p>No scheduled workshops are currently available.</p>
                       ) : (
-                        workshops.filter(isAiMlWorkshop).map((workshop) => {
-                          return (
+                        <>
+                          {scheduledWorkshops.map((workshop) => (
                             <article
                               className="register-workshop-option"
                               key={workshop.workshopId}
@@ -691,11 +687,11 @@ function Register() {
                                 Organized by {workshop.organizer || "NammaQA"}
                               </p>
                               <WorkshopCountdown workshop={workshop} />
-                              <WorkshopNotifySection />
-                              <WorkshopSocialSection />
                             </article>
-                          );
-                        })
+                          ))}
+                          <WorkshopNotifySection />
+                          <WorkshopSocialSection />
+                        </>
                       )}
                     </div>
                   )}
