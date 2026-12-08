@@ -34,7 +34,7 @@ function AdminDashboard() {
             setError("");
 
             const [profileRes, dashboardRes] = await Promise.all([
-                api.get("/auth/profile"),
+                api.get("/auth/admin/profile"),
                 api.get("/admin/dashboard"),
             ]);
 

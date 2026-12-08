@@ -126,13 +126,16 @@ function WorkshopDetails() {
     }
   };
 
-  const handleRegister = async () => {
+  const handleRegister = async (resendConfirmation = false) => {
     try {
       setRegistering(true);
       setError("");
       setMessage("");
 
-      const response = await api.post(`/workshops/${workshopId}/register`);
+      const response = await api.post(
+        `/workshops/${workshopId}/register`,
+        resendConfirmation ? { resendConfirmation: true } : {}
+      );
 
       if (response.data?.registration) {
         setRegistration(response.data.registration);
@@ -241,7 +244,7 @@ function WorkshopDetails() {
 
   return (
     <div className="portal-shell details-page-bg">
-      <PortalNavbar isDashboard />
+      <PortalNavbar isDashboard={!feedbackOnlyPage} />
 
       <main className="workshop-details-main">
         {!feedbackOnlyPage && (
@@ -415,6 +418,18 @@ function WorkshopDetails() {
                     >
                       Registration Closed
                     </button>
+                    {isRegistered && (
+                      <button
+                        type="button"
+                        className="btn-register-details"
+                        onClick={() => handleRegister(true)}
+                        disabled={registering}
+                      >
+                        {registering
+                          ? "Sending confirmation..."
+                          : "Resend confirmation email"}
+                      </button>
+                    )}
                   </div>
                 ) : isRegistered ? (
                   <div className="details-registered-panel">
@@ -424,6 +439,16 @@ function WorkshopDetails() {
                     </div>
 
                     <WorkshopCountdown workshop={workshop} />
+                    <button
+                      type="button"
+                      className="btn-register-details"
+                      onClick={() => handleRegister(true)}
+                      disabled={registering}
+                    >
+                      {registering
+                        ? "Sending confirmation..."
+                        : "Resend confirmation email"}
+                    </button>
                   </div>
                 ) : (
                   <div className="details-register-cta-row">

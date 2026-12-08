@@ -486,3 +486,38 @@ export const loginUser = async ({ email, password }) => {
 
     return createLoginResponse(user);
 };
+
+export const loginAdminUser = async (credentials) => {
+    let loginResponse;
+    try {
+        loginResponse = await loginUser(credentials);
+    } catch (error) {
+        if (
+            error instanceof Error &&
+            [
+                "Email and password are required",
+                "Invalid email or password",
+                "Please verify your email before logging in",
+            ].includes(error.message)
+        ) {
+            throw new Error("ADMIN_LOGIN_FAILED");
+        }
+        throw error;
+    }
+
+    const email = credentials.email.trim().toLowerCase();
+    const user = await prisma.user.findUnique({
+        where: { email },
+    });
+
+    if (
+        !user ||
+        user.role !== "ADMIN" ||
+        !user.isEmailVerified ||
+        !(await bcrypt.compare(credentials.password, user.password))
+    ) {
+        throw new Error("ADMIN_LOGIN_FAILED");
+    }
+
+    return loginResponse;
+};

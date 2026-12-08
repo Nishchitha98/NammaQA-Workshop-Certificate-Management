@@ -3,32 +3,20 @@ import { Navigate } from "react-router-dom";
 import api from "../services/api";
 
 function AdminProtectedRoute({ children }) {
-    const [status, setStatus] = useState("checking"); // checking | allowed | unauthenticated | student
+    const [status, setStatus] = useState("checking");
 
     useEffect(() => {
         let active = true;
 
         const verifyAdmin = async () => {
-            const token = localStorage.getItem("token");
-
-            if (!token) {
-                if (active) setStatus("unauthenticated");
-                return;
-            }
-
             try {
-                const response = await api.get("/auth/profile");
+                const response = await api.get("/auth/admin/profile");
                 const role = response.data?.user?.role;
 
                 if (!active) return;
 
-                if (role === "ADMIN") {
-                    setStatus("allowed");
-                } else {
-                    setStatus("student");
-                }
+                setStatus(role === "ADMIN" ? "allowed" : "unauthenticated");
             } catch {
-                localStorage.removeItem("token");
                 if (active) setStatus("unauthenticated");
             }
         };
@@ -49,12 +37,8 @@ function AdminProtectedRoute({ children }) {
         );
     }
 
-    if (status === "student") {
-        return <Navigate to="/" replace />;
-    }
-
     if (status === "unauthenticated") {
-        return <Navigate to="/admin/login" replace />;
+        return <Navigate to="/admin" replace />;
     }
 
     return children;

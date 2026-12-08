@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
 
 import { prisma } from "@/server/config/prisma.js";
-import { registerUser, verifyUserOTP, resendUserOTP, completeRegistration, loginUser } from "@/server/services/authService.js";
+import { registerUser, verifyUserOTP, resendUserOTP, completeRegistration, loginUser, loginAdminUser } from "@/server/services/authService.js";
 import { getAllWorkshops, getAllAdminWorkshops, getWorkshopById, createWorkshop, updateWorkshop, deleteWorkshop } from "@/server/services/workshopService.js";
 import { registerForWorkshop, getWorkshopRegistration, getMyRegistrations } from "@/server/services/registrationService.js";
 import { getAdminDashboardStats, getAdminStudents, getAdminRegistrations, getAdminFeedback } from "@/server/services/adminService.js";
@@ -31,20 +31,31 @@ import {
 export const runtime = "nodejs";
 
 type AuthUser = { userId: number; email: string };
+const ADMIN_SESSION_COOKIE = "nammaqa_admin_session";
 
-function auth(request: NextRequest) {
-    const header = request.headers.get("authorization");
-    if (!header?.startsWith("Bearer ")) throw new Error("AUTH_REQUIRED");
+function verifyToken(token: string): AuthUser {
     try {
-        const decoded = jwt.verify(header.slice(7), process.env.JWT_SECRET || "") as AuthUser;
+        const decoded = jwt.verify(token, process.env.JWT_SECRET || "") as AuthUser;
         return decoded;
     } catch {
         throw new Error("INVALID_TOKEN");
     }
 }
 
+function auth(request: NextRequest) {
+    const header = request.headers.get("authorization");
+    if (!header?.startsWith("Bearer ")) throw new Error("AUTH_REQUIRED");
+    return verifyToken(header.slice(7));
+}
+
+function adminSessionAuth(request: NextRequest) {
+    const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+    if (!token) throw new Error("AUTH_REQUIRED");
+    return verifyToken(token);
+}
+
 async function admin(request: NextRequest) {
-    const user = auth(request);
+    const user = adminSessionAuth(request);
     const record = await prisma.user.findUnique({
         where: { userId: Number(user.userId) },
         select: { role: true },
@@ -89,6 +100,7 @@ function errorResponse(error: unknown) {
     const statusMap: Record<string, number> = {
         AUTH_REQUIRED: 401,
         INVALID_TOKEN: 401,
+        ADMIN_LOGIN_FAILED: 401,
         FORBIDDEN: 403,
         INVALID_JSON_BODY: 400,
         INVALID_REGISTRATION_ID: 400,
@@ -111,7 +123,9 @@ function errorResponse(error: unknown) {
     };
     const responseMessage = message === "WORKSHOP_NOT_SCHEDULED"
         ? "This workshop is no longer accepting registrations."
-        : message;
+        : message === "ADMIN_LOGIN_FAILED"
+            ? "Invalid email or password."
+            : message;
     return json({ success: false, message: responseMessage }, statusMap[message] || 500);
 }
 
@@ -131,6 +145,21 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pat
     try {
         const key = path.join("/");
 
+        if (key === "auth/admin/profile") {
+            const user = await admin(request);
+            const record = await prisma.user.findUnique({
+                where: { userId: Number(user.userId) },
+                select: {
+                    userId: true,
+                    fullName: true,
+                    email: true,
+                    phone: true,
+                    role: true,
+                },
+            });
+            if (!record) return json({ success: false, message: "User not found" }, 404);
+            return json({ success: true, user: record });
+        }
         if (key === "auth/profile") {
             const user = auth(request);
             const record = await prisma.user.findUnique({
@@ -264,6 +293,29 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
     try {
         const key = path.join("/");
         const data = await body(request);
+        if (key === "auth/admin/login") {
+            const result = await loginAdminUser(data);
+            const response = json({ success: true, user: result.user });
+            response.cookies.set(ADMIN_SESSION_COOKIE, result.token, {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                path: "/api",
+                maxAge: 60 * 60 * 24,
+            });
+            return response;
+        }
+        if (key === "auth/admin/logout") {
+            const response = json({ success: true });
+            response.cookies.set(ADMIN_SESSION_COOKIE, "", {
+                httpOnly: true,
+                secure: process.env.NODE_ENV === "production",
+                sameSite: "lax",
+                path: "/api",
+                maxAge: 0,
+            });
+            return response;
+        }
         if (key === "auth/register") return json({ success: true, ...await registerUser(data) });
         if (key === "auth/verify-otp") return json({ success: true, ...await verifyUserOTP(data) });
         if (key === "auth/resend-otp") return json({ success: true, ...await resendUserOTP(data) });
@@ -271,7 +323,12 @@ export async function POST(request: NextRequest, context: { params: Promise<{ pa
         if (key === "auth/login") return json({ success: true, ...await loginUser(data) });
         if (/^workshops\/[^/]+\/register$/.test(key)) {
             const user = auth(request);
-            return json({ success: true, ...await registerForWorkshop(user.userId, path[1]) });
+            return json({
+                success: true,
+                ...await registerForWorkshop(user.userId, path[1], {
+                    resendConfirmation: data?.resendConfirmation === true,
+                }),
+            });
         }
         if (key === "workshops") {
             const user = await admin(request);

@@ -3,10 +3,10 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import RegistrationForm from "../components/RegistrationForm";
 import { PortalNavbar, PortalFooter } from "../components/PortalChrome";
+import { TestimonialsSection } from "../components/TestimonialsSection";
 import {
   AlertCircleIcon,
   ArrowRightIcon,
-  CheckCircleIcon,
   LockIcon,
   MailIcon,
   SocialFacebookIcon,
@@ -169,6 +169,24 @@ function WorkshopInfoRows({ workshop }) {
   );
 }
 
+const studentTestimonials = [
+  {
+    author: { name: "Siddharth", handle: "Student · 5-star testimonial" },
+    text: "Over the past six months, I have had the wonderful opportunity to be a part of NammaQA, where I gained strong foundational knowledge in Java under the guidance of Nagashree Ma’am…",
+    href: "https://www.nammaqa.com/success-stories",
+  },
+  {
+    author: { name: "Shubhashree Bhat", handle: "Student · 5-star testimonial" },
+    text: "For the past 3 months, I have been part of NammaQA, where I gained valuable knowledge in Java under the guidance of Nagashree ma’am…",
+    href: "https://www.nammaqa.com/success-stories",
+  },
+  {
+    author: { name: "Sanjana Shet", handle: "Student · 5-star testimonial" },
+    text: "I joined NammaQA during my 7th sem and it has been a really good learning experience for me…",
+    href: "https://www.nammaqa.com/success-stories",
+  },
+];
+
 function Register() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -195,7 +213,6 @@ function Register() {
   const [workshopError, setWorkshopError] = useState("");
   const [registrationError, setRegistrationError] = useState("");
   const [registrationEmailError, setRegistrationEmailError] = useState("");
-  const [registeredMessage, setRegisteredMessage] = useState("");
   const [studentLoginEmail, setStudentLoginEmail] = useState("");
   const [studentLoginPassword, setStudentLoginPassword] = useState("");
   const [studentLoginError, setStudentLoginError] = useState("");
@@ -370,10 +387,6 @@ function Register() {
         if (!registration) {
           throw new Error("REGISTRATION_RESPONSE_MISSING");
         }
-        setRegisteredMessage(
-          registrationResponse.data?.message ||
-            "Successfully registered for this workshop."
-        );
         if (registrationResponse.data?.confirmationEmailSent === false) {
           setRegistrationEmailError(
             registrationResponse.data.message ||
@@ -418,7 +431,6 @@ function Register() {
 
     setRegistrationError("");
     setRegistrationEmailError("");
-    setRegisteredMessage("");
 
     if (!authenticated) {
       setRegistrationError("Complete your student registration before enrolling.");
@@ -445,9 +457,6 @@ function Register() {
         ),
       ]);
       setCardFlipped(true);
-      setRegisteredMessage(
-        response.data?.message || "Successfully registered for this workshop."
-      );
       if (response.data?.confirmationEmailSent === false) {
         setRegistrationEmailError(
           response.data.message ||
@@ -799,12 +808,7 @@ function Register() {
                       {!selectedIsScheduledWorkshop && (
                         <>
                           {selectedIsRegistered ? (
-                            <div className="registered-workshop-status">
-                              <CheckCircleIcon size={18} />
-                              <span>
-                                {registeredMessage || "Successfully registered."}
-                              </span>
-                            </div>
+                            null
                           ) : selectedWorkshop.status === "SCHEDULED" ? (
                             <button
                               type="button"
@@ -849,7 +853,6 @@ function Register() {
                             onClick={() => {
                               setSelectedWorkshop(null);
                               setSelectedRegistration(null);
-                              setRegisteredMessage("");
                               setRegistrationError("");
                               setRegistrationEmailError("");
                             }}
@@ -897,6 +900,12 @@ function Register() {
           </div>
         </div>
       </main>
+
+      <TestimonialsSection
+        title="Google Reviews"
+        description="Hear directly from students who turned learning into achievements, challenges into growth, and ambition into success."
+        testimonials={studentTestimonials}
+      />
 
       <PortalFooter />
     </div>

@@ -17,7 +17,7 @@ function AdminLayout() {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
-        api.get("/auth/profile")
+        api.get("/auth/admin/profile")
             .then((res) => {
                 if (res.data?.user) {
                     setAdminProfile(res.data.user);
@@ -28,9 +28,13 @@ function AdminLayout() {
             });
     }, []);
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        navigate("/admin/login", { replace: true });
+    const handleLogout = async () => {
+        try {
+            await api.post("/auth/admin/logout");
+            navigate("/admin", { replace: true });
+        } catch (error) {
+            console.error("Failed to end admin session:", error);
+        }
     };
 
     const links = [

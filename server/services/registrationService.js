@@ -29,7 +29,11 @@ const sendRegistrationConfirmation = async (
     }
 };
 
-export const registerForWorkshop = async (userId, workshopId) => {
+export const registerForWorkshop = async (
+    userId,
+    workshopId,
+    { resendConfirmation = false } = {}
+) => {
     const id = Number(workshopId);
 
     if (!Number.isInteger(id) || id <= 0) {
@@ -77,11 +81,29 @@ export const registerForWorkshop = async (userId, workshopId) => {
     });
 
     if (existing && existing.status === "REGISTERED") {
+        if (resendConfirmation) {
+            const confirmation = await sendRegistrationConfirmation(
+                existing,
+                user,
+                workshop,
+                "A workshop confirmation email has been sent."
+            );
+            return {
+                alreadyRegistered: true,
+                registration: existing,
+                ...confirmation,
+            };
+        }
+
         return {
             alreadyRegistered: true,
             registration: existing,
             message: "You are already registered for this workshop.",
         };
+    }
+
+    if (resendConfirmation) {
+        throw new Error("REGISTRATION_NOT_FOUND");
     }
 
     if (workshop.status !== "SCHEDULED") {

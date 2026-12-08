@@ -55,8 +55,9 @@ function App() {
       <Routes>
         {/* Existing student routes */}
         <Route path="/" element={<Register />} />
+        <Route path="/register" element={<Register />} />
         <Route path="/register/:workshopId" element={<Register />} />
-        <Route path="/workshops" element={<Navigate to="/" replace />} />
+        <Route path="/workshops" element={<Register />} />
         <Route
           path="/workshops/:workshopId"
           element={<LegacyWorkshopRedirect />}
@@ -79,29 +80,24 @@ function App() {
           }
         />
 
-        {/* Admin login */}
-        <Route path="/admin/login" element={<AdminLogin />} />
-
-        {/* Protected admin panel */}
-        <Route
-          path="/admin"
-          element={
-            <AdminProtectedRoute>
-              <AdminLayout />
-            </AdminProtectedRoute>
-          }
-        >
+        {/* Admin login and protected admin panel */}
+        <Route path="/admin">
+          <Route index element={<AdminLogin />} />
+          <Route path="login" element={<AdminLogin />} />
           <Route
-            index
-            element={<Navigate to="dashboard" replace />}
-          />
-
-          <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="workshops" element={<AdminWorkshops />} />
-          <Route path="students" element={<AdminStudents />} />
-          <Route path="registrations" element={<AdminRegistrations />} />
-          <Route path="feedback" element={<AdminFeedback />} />
-          <Route path="certificates" element={<AdminCertificates />} />
+            element={
+              <AdminProtectedRoute>
+                <AdminLayout />
+              </AdminProtectedRoute>
+            }
+          >
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="workshops" element={<AdminWorkshops />} />
+            <Route path="students" element={<AdminStudents />} />
+            <Route path="registrations" element={<AdminRegistrations />} />
+            <Route path="feedback" element={<AdminFeedback />} />
+            <Route path="certificates" element={<AdminCertificates />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

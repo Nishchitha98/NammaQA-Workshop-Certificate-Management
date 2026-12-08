@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { NammaQALogo, LockIcon, MailIcon, EyeIcon, EyeOffIcon, AlertCircleIcon } from "../components/Icons";
@@ -13,24 +13,6 @@ function AdminLogin() {
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        const token = localStorage.getItem("token");
-        if (!token) return;
-
-        api.get("/auth/profile")
-            .then((res) => {
-                const role = res.data?.user?.role;
-                if (role === "ADMIN") {
-                    navigate("/admin/dashboard", { replace: true });
-                } else if (role === "STUDENT") {
-                    navigate("/", { replace: true });
-                }
-            })
-            .catch(() => {
-                localStorage.removeItem("token");
-            });
-    }, [navigate]);
-
     const handleLogin = async (e) => {
         e.preventDefault();
         setError("");
@@ -43,30 +25,17 @@ function AdminLogin() {
         setLoading(true);
 
         try {
-            const response = await api.post("/auth/login", {
+            const response = await api.post("/auth/admin/login", {
                 email: email.trim(),
                 password,
             });
 
-            const token = response.data?.token;
-
-            if (!token) {
-                throw new Error("Login token was not received.");
-            }
-
-            localStorage.setItem("token", token);
-
-            const profile = await api.get("/auth/profile");
-
-            if (profile.data?.user?.role !== "ADMIN") {
-                localStorage.removeItem("token");
+            if (response.data?.user?.role !== "ADMIN") {
                 throw new Error("Access denied. Admin account required.");
             }
 
             navigate("/admin/dashboard", { replace: true });
         } catch (err) {
-            localStorage.removeItem("token");
-
             setError(
                 err.response?.data?.message ||
                 err.message ||
